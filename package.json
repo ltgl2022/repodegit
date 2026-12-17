@@ -1,0 +1,12 @@
+{
+  "name": "ltglrecords-web",
+  "private": true,
+  "description": "Sitio de LTGL Records (ltglrecords.com). El logo 3D se compila desde src/logo3d.js a js/logo3d.js.",
+  "scripts": {
+    "build": "esbuild src/logo3d.js --bundle --format=esm --minify --target=es2020 --outfile=js/logo3d.js --legal-comments=none"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

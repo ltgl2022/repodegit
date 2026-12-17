@@ -1,253 +1,701 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LTGL Records · Estudio, sello y producción audiovisual</title>
-<meta name="description" content="LTGL (Laureano Tomás González Lohmann): productor y multiinstrumentista de Buenos Aires. Fundador de LTGL Records, estudio de grabación y sello independiente.">
-<meta property="og:title" content="LTGL Records">
-<meta property="og:description" content="Estudio de grabación, sello y producción audiovisual independiente. Buenos Aires, Argentina.">
-<meta property="og:image" content="https://ltglrecords.com/assets/portada.jpg">
-<meta property="og:url" content="https://ltglrecords.com">
-<link rel="icon" href="assets/logo.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LTGL Records · Estudio, sello y productora audiovisual · Buenos Aires</title>
+<meta name="description" content="Estudio de grabación, sello discográfico y productora audiovisual sin etiqueta musical en Parque Chacabuco, Buenos Aires. Sesiones, streaming, eventos, rental y booking de LTGL.">
+<meta name="theme-color" content="#0E0E10">
+<link rel="canonical" href="https://ltglrecords.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="LTGL Records">
+<meta property="og:title" content="LTGL Records · Estudio, sello y productora audiovisual">
+<meta property="og:description" content="Acá no hay un solo estilo, solo hay buenas ideas. Estudio, sello y productora en Parque Chacabuco, Buenos Aires.">
+<meta property="og:image" content="https://ltglrecords.com/assets/brand/og-image.jpg">
+<meta property="og:url" content="https://ltglrecords.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#050505;--panel:#111;--line:#262626;--tx:#f2f2f2;--mut:#9a9a9a;--ac:#ff2b2b}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--tx);font:300 1.05rem/1.7 Inter,system-ui,sans-serif}
-a{color:inherit;text-decoration:none}
-h1,h2,h3{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.04em;line-height:1}
-.wrap{max-width:1100px;margin:0 auto;padding:0 1.5rem}
-section{padding:6rem 0}
-h2{font-size:clamp(2.6rem,7vw,4.5rem);margin-bottom:1rem}
-h2 span{color:var(--ac)}
-.lead{color:var(--mut);max-width:60ch;margin-bottom:2.5rem}
-/* nav */
-nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.5rem;background:rgba(5,5,5,.75);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav img{height:38px;filter:invert(1);mix-blend-mode:lighten}
-nav ul{display:flex;gap:1.8rem;list-style:none;font-family:'Bebas Neue';font-size:1.35rem;letter-spacing:.06em}
-nav a:hover,nav a.on{color:var(--ac)}
-#burger{display:none;background:none;border:0;color:var(--tx);font-size:1.8rem;cursor:pointer}
-/* hero */
-#inicio{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:0}
-#inicio video,#inicio .shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#inicio video{opacity:.45;filter:grayscale(1) contrast(1.1)}
-#inicio .shade{background:radial-gradient(ellipse at center,transparent 20%,var(--bg) 85%)}
-.hero{position:relative;padding:6rem 1.5rem 3rem}
-.hero img{width:min(260px,55vw);filter:invert(1);mix-blend-mode:lighten}
-.hero h1{font-size:clamp(3.6rem,14vw,9rem);margin:.3rem 0}
-.hero p{font-family:'Bebas Neue';font-size:clamp(1.2rem,3vw,1.8rem);letter-spacing:.18em;color:var(--mut)}
-.btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem}
-.btn{display:inline-block;padding:.8rem 1.8rem;border:1px solid var(--tx);font-family:'Bebas Neue';font-size:1.3rem;letter-spacing:.08em;transition:.25s;cursor:pointer;background:none;color:var(--tx)}
-.btn:hover,.btn.fill{background:var(--ac);border-color:var(--ac)}
-.btn.fill:hover{background:var(--tx);color:#000;border-color:var(--tx)}
-/* artista */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
-.two img{width:100%;border:1px solid var(--line);filter:grayscale(1)}
-.tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
-.tags li{list-style:none;border:1px solid var(--line);padding:.25rem .9rem;border-radius:99px;font-size:.85rem;color:var(--mut)}
-/* sello */
-#sello{background:var(--panel);border-block:1px solid var(--line)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-top:2rem}
-.card{border:1px solid var(--line);padding:1.8rem;background:var(--bg);transition:.3s}
-.card:hover{border-color:var(--ac);transform:translateY(-4px)}
-.card h3{font-size:1.9rem;margin-bottom:.6rem}
-.card p{color:var(--mut);font-size:.95rem}
-/* videos */
-.tabs{display:flex;gap:.6rem;margin-bottom:1.8rem;flex-wrap:wrap}
-.tabs button{background:none;border:1px solid var(--line);color:var(--mut);padding:.4rem 1.3rem;font-family:'Bebas Neue';font-size:1.2rem;letter-spacing:.06em;cursor:pointer}
-.tabs button.on,.tabs button:hover{border-color:var(--ac);color:var(--tx)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem}
-.vid{position:relative;aspect-ratio:16/9;background:#000 center/cover;border:1px solid var(--line);cursor:pointer;overflow:hidden}
-.vid::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;background:rgba(0,0,0,.4);transition:.3s}
-.vid:hover::after{background:rgba(255,43,43,.35)}
-.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vid.hide{display:none}
-/* musica */
-.embeds{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
-.embeds iframe{width:100%;border:0;border-radius:12px}
-.embeds .full{grid-column:1/-1}
-/* contacto */
-#contacto{background:var(--panel);border-top:1px solid var(--line)}
-form{display:grid;gap:1rem}
-input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);padding:.9rem 1rem;font:inherit}
-input:focus,textarea:focus{outline:0;border-color:var(--ac)}
-textarea{min-height:150px;resize:vertical}
-#msg{min-height:1.5rem;font-size:.95rem}
-.info p{margin-bottom:.8rem;color:var(--mut)}
-.info a{color:var(--tx);border-bottom:1px solid var(--ac)}
-.info a:hover{color:var(--ac)}
-footer{padding:2rem 1.5rem;text-align:center;color:var(--mut);font-size:.85rem;border-top:1px solid var(--line)}
-.reveal{opacity:0;transform:translateY(30px);transition:1s}
-.reveal.in{opacity:1;transform:none}
-@media(max-width:800px){
- .two,.embeds{grid-template-columns:1fr}
- #burger{display:block}
- nav ul{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line)}
- nav ul.open{display:flex}
- nav ul a{display:block;padding:1rem 1.5rem}
- section{padding:4.5rem 0}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Unbounded:wght@400..800&amp;display=swap">
+<link rel="preload" as="image" href="assets/img/hero-cabina.webp" media="(min-width: 700px)">
+<link rel="preload" as="image" href="assets/img/hero-cabina-sm.webp" media="(max-width: 699px)">
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "LTGL Records",
+  "description": "Estudio de grabación, sello discográfico y productora audiovisual sin etiqueta musical.",
+  "url": "https://ltglrecords.com/",
+  "image": "https://ltglrecords.com/assets/brand/og-image.jpg",
+  "logo": "https://ltglrecords.com/assets/brand/icon-512.png",
+  "telephone": "+54 11 7363-2176",
+  "email": "contactol.t.g.l@gmail.com",
+  "address": {"@type": "PostalAddress", "streetAddress": "Francisco Bilbao 1397", "addressLocality": "Parque Chacabuco, Ciudad Autónoma de Buenos Aires", "addressCountry": "AR"},
+  "openingHours": ["Mo-Fr 09:30-20:00", "Sa 10:00-14:00"],
+  "aggregateRating": {"@type": "AggregateRating", "ratingValue": "5.0", "reviewCount": "85"},
+  "sameAs": ["https://www.instagram.com/ltgl.records/", "https://www.instagram.com/ltgl___/", "https://www.youtube.com/@LTGLrecords", "https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T", "https://soundcloud.com/laureano-gonzalez-lohmann", "https://www.facebook.com/LTGLrecords/"]
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{transition:none;opacity:1;transform:none}}
-
-</style>
+</script>
 </head>
 <body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 
-<nav>
-  <a href="#inicio"><img src="assets/logo.png" alt="LTGL"></a>
-  <button id="burger" aria-label="Menú">☰</button>
-  <ul id="menu">
-    <li><a href="#artista">Artista</a></li>
-    <li><a href="#sello">Sello &amp; Estudio</a></li>
-    <li><a href="#sesiones">Sesiones</a></li>
-    <li><a href="#musica">Música</a></li>
-    <li><a href="#contacto">Contacto</a></li>
-  </ul>
-</nav>
-
-<header id="inicio">
-  <video autoplay muted loop playsinline poster="assets/portada.jpg"><source src="assets/intro-ltgl.mp4" type="video/mp4"></video>
-  <div class="shade"></div>
-  <div class="hero">
-    <img src="assets/logo.png" alt="Logo LTGL">
-    <h1>LTGL Records</h1>
-    <p>Estudio de grabación · Sello · Producción audiovisual</p>
-    <div class="btns">
-      <a class="btn fill" href="#sesiones">Ver sesiones</a>
-      <a class="btn" href="#contacto">Trabajemos juntos</a>
-    </div>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#inicio" aria-label="LTGL Records, volver al inicio">
+      <img src="assets/brand/isotipo.webp" alt="" width="30" height="31">
+      <img src="assets/brand/wordmark.png" alt="" width="88" height="24">
+    </a>
+    <nav aria-label="Principal">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#artista">Artista</a></li>
+        <li><a href="#escucha">Escuchá</a></li>
+        <li><a href="#sesiones">Sesiones</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#temporada">Temporada</a></li>
+        <li><a href="#merch">Merch</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-acid btn-sm nav-cta" href="https://wa.me/5491173632176?text=Hola%20LTGL%20Records!%20Quiero%20consultar%20por%20booking" target="_blank" rel="noopener">Booking</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span></span><span></span></button>
   </div>
 </header>
 
-<section id="artista">
-  <div class="wrap two">
-    <img class="reveal" src="assets/portada.jpg" alt="Retrato de LTGL" loading="lazy">
-    <div class="reveal">
-      <h2>El <span>artista</span></h2>
-      <p>LTGL es el alias de Laureano Tomás González Lohmann, multiinstrumentista y productor de Buenos Aires, Argentina.</p>
-      <br>
-      <p>Su propuesta recorre House, Techno, Breaks, Dubstep y Drum &amp; Bass, fusionando elementos orgánicos, dispositivos y texturas electrónicas. Con base sólida en guitarra y bajo, desarrolló un estilo que combina la energía de club con sensibilidad instrumental.</p>
-      <ul class="tags">
-        <li>House</li><li>Techno</li><li>Breaks</li><li>Dubstep</li><li>Drum &amp; Bass</li><li>Livemaker</li>
+<div class="mobile-menu" id="menu-movil" hidden>
+  <ul>
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#artista">Artista</a></li>
+    <li><a href="#escucha">Escuchá</a></li>
+    <li><a href="#sesiones">Sesiones</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#temporada">Temporada</a></li>
+    <li><a href="#merch">Merch</a></li>
+    <li><a href="#instagram">Instagram</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <p class="mobile-social">
+    <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">@ltgl___</a>
+    <a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener">@ltgl.records</a>
+    <a href="https://www.youtube.com/@LTGLrecords" target="_blank" rel="noopener">YouTube</a>
+    <a href="https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T" target="_blank" rel="noopener">Spotify</a>
+    <a href="https://soundcloud.com/laureano-gonzalez-lohmann" target="_blank" rel="noopener">SoundCloud</a>
+  </p>
+</div>
+
+<main id="contenido">
+
+<!-- PORTADA 3D -->
+<section class="hero" id="inicio" aria-label="LTGL Records">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <canvas class="hero-canvas" id="logo3d" aria-hidden="true"></canvas>
+  <video class="hero-fallback" id="logo-video" muted loop playsinline preload="none" poster="assets/brand/logo-3d.webp" aria-hidden="true" hidden>
+    <source src="assets/intro-ltgl.mp4" type="video/mp4">
+  </video>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Estudio · Sello · Productora audiovisual</p>
+      <h1 class="hero-title"><img src="assets/brand/wordmark.png" alt="LTGL Records" width="591" height="161"></h1>
+      <p class="lede">Estudio de grabación, sello discográfico y productora audiovisual en Parque Chacabuco, Buenos Aires.</p>
+      <ul class="chips" aria-label="Comunidad">
+        <li class="on">YouTube · 3,88 K suscriptores</li>
+        <li>Instagram · 924 seguidores</li>
+        <li>Google · 5,0 ★ · 85 reseñas</li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn-acid" href="#servicios">Reservá el estudio</a>
+        <a class="btn btn-line" href="#artista">Booking LTGL</a>
+        <a class="btn btn-text" href="#escucha">Escuchá</a>
+      </div>
+    </div>
+    <div class="console" aria-label="Tempo del logo">
+      <div class="console-top">
+        <label for="bpm">Tempo</label>
+        <output id="bpm-out" for="bpm">128 BPM</output>
+      </div>
+      <input type="range" id="bpm" min="70" max="180" step="1" value="128" aria-describedby="bpm-genre">
+      <div class="console-scale" aria-hidden="true"><span>70</span><span>hip hop</span><span>house</span><span>techno</span><span>d&amp;b</span><span>180</span></div>
+      <div class="console-bottom">
+        <span class="beat" id="beat" aria-hidden="true"></span>
+        <span class="genre" id="bpm-genre">House &amp; Breaks</span>
+      </div>
+      <button class="btn btn-line btn-sm btn-block" id="bpm-play" type="button">▶ Escuchá un set a este tempo</button>
+      <p class="hint" id="logo-hint">Arrastrá el logo para girarlo · tocalo para un drop</p>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#nosotros" aria-label="Ir a Quiénes somos"><span></span></a>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>House</span><i></i><span>Breaks</span><i></i><span>Techno</span><i></i><span>Bass Music</span><i></i><span>Drum &amp; Bass</span><i></i><span>Hip Hop</span><i></i><span>World Music</span><i></i><span>Sin etiquetas</span><i></i>
+    <span>House</span><i></i><span>Breaks</span><i></i><span>Techno</span><i></i><span>Bass Music</span><i></i><span>Drum &amp; Bass</span><i></i><span>Hip Hop</span><i></i><span>World Music</span><i></i><span>Sin etiquetas</span><i></i>
+  </div>
+</div>
+
+<!-- 01 QUIÉNES SOMOS -->
+<section class="sec acid" id="nosotros">
+  <div class="split">
+    <div class="split-text wrap-pad">
+      <p class="eyebrow">01 / Quiénes somos</p>
+      <h2 class="h2 reveal">“Acá no hay un solo estilo, solo hay buenas ideas.”</h2>
+      <p class="body reveal">Estudio de grabación, sello discográfico y productora audiovisual <b>sin etiqueta musical</b>, fundado por <b>Laureano Tomás González Lohmann (LTGL)</b>. Nació puertas adentro, saliendo por streaming al mundo en pandemia. Hoy es una comunidad y un espacio creativo donde convergen artistas de distintos nichos, alimentando lo puro y real de la música.</p>
+      <div class="stats reveal">
+        <div><p class="stat-n"><span data-count="5" data-prefix="+">+5</span> años</p><p class="stat-l">de trayectoria</p></div>
+        <div><p class="stat-n"><span data-count="259">259</span></p><p class="stat-l">videos publicados</p></div>
+        <div><p class="stat-n">70→180</p><p class="stat-l">BPM, del hip hop al D&amp;B</p></div>
+      </div>
+      <ul class="chips chips-ink reveal">
+        <li>Grabación</li><li>Archivo</li><li>Productora audiovisual</li><li>Eventos</li><li>Rental</li><li>Sin etiquetas</li>
       </ul>
     </div>
+    <div class="split-media duo">
+      <img data-parallax="0.06" src="assets/img/nosotros-retrato-rojo.webp" alt="Retrato de un artista bajo luces rojas en el Year-End 2026" width="860" height="2160" loading="lazy">
+      <img data-parallax="-0.05" src="assets/img/nosotros-estudio-rosa.webp" alt="Artista durante una sesión en el estudio LTGL Records, con luz rosa" width="860" height="2160" loading="lazy">
+    </div>
   </div>
 </section>
 
-<section id="sello">
+<!-- 02 EL ARTISTA -->
+<section class="sec" id="artista">
+  <div class="wrap artist">
+    <figure class="artist-photo tilt reveal">
+      <img src="assets/img/ltgl-estudio-piso.webp" alt="LTGL sentado en el piso de su estudio, con anteojos de sol, rodeado de sintetizadores y con guitarras colgadas en la pared" width="1100" height="1956" loading="lazy">
+      <figcaption>LTGL en el estudio de LTGL Records</figcaption>
+    </figure>
+    <div class="artist-copy">
+      <p class="eyebrow">02 / El artista</p>
+      <h2 class="mega reveal">LTGL</h2>
+      <p class="lede-sm reveal">Músico multiinstrumentista, productor y DJ. Buenos Aires, Argentina. <span class="t-acid">Fundador de LTGL Records.</span></p>
+      <ul class="chips chips-upper">
+        <li class="on">DJ Set</li><li>Live</li><li>Hybrid</li>
+      </ul>
+      <p class="mono-line">House · Breakbeat · Techno · UKG · Dubstep · Drum &amp; Bass</p>
+      <h3 class="h3">Energía de club, sensibilidad instrumental</h3>
+      <p class="body-d"><b>LTGL</b> es el AKA de Laureano González, músico multiinstrumentista, productor y DJ de Buenos Aires. Recorre House, Techno, Breakbeat, UKG, Dubstep y Drum &amp; Bass, fusionando instrumentos analógicos con dispositivos electrónicos en DJ set, Live o Hybrid. Fundó <b>LTGL Records</b>, estudio, sello y productora audiovisual en Parque Chacabuco, CABA, y es endorser de <a href="https://www.instagram.com/caseslihuel/" target="_blank" rel="noopener">Lihuel Cases</a>, que le provee sus noiseboxes electroacústicas hechas a mano.</p>
+      <p class="body-d">Hijo de un DJ, con madre, tías y abuela profesoras de piano, estudió guitarra clásica y eléctrica y la carrera de Técnico en Sonido y Producción Musical en Rosario. Creó la banda de stoner rock Plenilunio y fue músico de sesión en rock, folklore y música tropical, llegando a competir en el Festival Nacional de Cosquín.</p>
+      <p class="label">Formatos y rider · viáticos · fee a convenir</p>
+      <div class="cards-3">
+        <article class="card tilt"><h4>DJ Set</h4><p>Mezcla en CDJ/XDJ o vinilo, de House y Breakbeat a Techno y Drum &amp; Bass.</p></article>
+        <article class="card tilt"><h4>Live</h4><p>Performance en vivo con instrumentos analógicos y dispositivos electrónicos.</p></article>
+        <article class="card tilt"><h4>Hybrid</h4><p>DJ set con instrumentos y máquinas en vivo, como en sus sets Hybrid House y Hybrid Hardtechno.</p></article>
+      </div>
+      <p class="small">Cabina mínima para DJ set: 2 o 4 reproductores XDJ-1000 MK2, CDJ-2000 Nexus o similar; mixer Pioneer o Allen &amp; Heath de 4 canales, o similar; monitoreo en cabina. Live y Hybrid: requerimientos según el set, a coordinar con la producción.</p>
+      <div class="actions">
+        <a class="btn btn-acid" href="https://wa.me/5491173632176?text=Hola!%20Quiero%20consultar%20por%20booking%20de%20LTGL" target="_blank" rel="noopener">Booking y prensa</a>
+        <a class="btn btn-line" href="https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T" target="_blank" rel="noopener">LTGL en Spotify</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HITOS 2026 -->
+<section class="band acid" aria-labelledby="hitos-t">
   <div class="wrap">
-    <h2 class="reveal">LTGL <span>Records</span></h2>
-    <p class="lead reveal">Estudio de grabación y sello independiente en Parque Chacabuco, Ciudad de Buenos Aires: un espacio creativo donde LTGL produce y colabora con otros artistas. Genera contenido bajo el sello desde 2019.</p>
-    <div class="cards">
-      <div class="card reveal"><h3>Estudio</h3><p>Grabación y producción musical en un espacio propio, pensado para la colaboración entre artistas.</p></div>
-      <div class="card reveal"><h3>Sello</h3><p>Sello discográfico independiente: lanzamientos y proyectos bajo LTGL Records.</p></div>
-      <div class="card reveal"><h3>Audiovisual</h3><p>Producción de contenido en video: sesiones exclusivas y transmisiones en vivo.</p></div>
-      <div class="card reveal"><h3>Livemaker</h3><p>Música en vivo con instrumentos y electrónica: sesiones y streams desde el estudio.</p></div>
-    </div>
+    <div class="band-head"><h2 class="h2-xl" id="hitos-t">Hitos 2026</h2><p class="eyebrow">Lo más destacado</p></div>
+    <ol class="hitos">
+      <li class="reveal"><span>01</span><div><h3>Convocado por +160</h3><p>Abrió la Drum &amp; Bass Suite en Dune Park (07.08.26) junto a L-Side (BR), Inguerzon (CL) y Bad Boy Orange.</p></div></li>
+      <li class="reveal"><span>02</span><div><h3>B2B con doppel gangs</h3><p>Recibió al artista mendocino, fundador de Perras On The Beach, en LTGL Records (10.11.26).</p></div></li>
+      <li class="reveal"><span>03</span><div><h3>5 Live Raw Sessions</h3><p>Las sesiones del estudio, en bares y clubes de Buenos Aires y Rosario.</p></div></li>
+      <li class="reveal"><span>04</span><div><h3>3 volúmenes de Otro Concepto</h3><p>Bass Music y Drum &amp; Bass junto a Otra Historia CC.</p></div></li>
+      <li class="reveal"><span>05</span><div><h3>+30 artistas y 11 crews</h3><p>Forero (CL), M:Pathy (UK), Bad Boy Orange, DJ Buey, STRÆY y más.</p></div></li>
+      <li class="reveal"><span>06</span><div><h3>6 años de LTGL Records</h3><p>Aniversario (10.10) y Year-End con 7 crews de Drum &amp; Bass en Otra Historia CC (05.12).</p></div></li>
+    </ol>
   </div>
 </section>
 
-<section id="sesiones">
+<!-- DESTACADOS -->
+<section class="sec" aria-label="Destacados 2026">
+  <div class="wrap feats">
+    <article class="feat reveal">
+      <div class="feat-media">
+        <button class="zoom" type="button" data-zoom="assets/img/dune-park-160.webp" data-caption="LTGL junto a L-Side, Inguerzon y Bad Boy Orange en Dune Park · Foto: @ph.oyeeagus para +160"><img src="assets/img/dune-park-160.webp" alt="LTGL junto a L-Side, Inguerzon y Bad Boy Orange en Dune Park" width="1600" height="1066" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/set-160-ltgl.webp" data-caption="LTGL en las bandejas durante su set de apertura en +160"><img src="assets/img/set-160-ltgl.webp" alt="LTGL en las bandejas durante su set de apertura en +160" width="1400" height="788" loading="lazy"></button>
+      </div>
+      <p class="kicker">Dune Park · Viernes 07.08.26</p>
+      <h3 class="h3">+160 Drum &amp; Bass Suite</h3>
+      <p class="body-d">Convocado por +160, la icónica fiesta suite de Drum &amp; Bass nacional, LTGL abrió la noche con un set profundo, dubwise y soulful, con tracks propios y de amigos.</p>
+      <ul class="chips"><li>L-Side · Brasil</li><li>Inguerzon · Chile</li><li>Bad Boy Orange · Argentina</li></ul>
+      <p class="small"><a href="https://ra.co/events/2475157" target="_blank" rel="noopener">Evento listado en Resident Advisor ↗</a> · Foto: @ph.oyeeagus para +160</p>
+    </article>
+    <article class="feat reveal">
+      <div class="feat-media">
+        <button class="zoom" type="button" data-zoom="assets/img/doppel-gangs-estudio.webp" data-caption="LTGL y doppel gangs en el estudio de LTGL Records · Foto: @perri.estudio"><img src="assets/img/doppel-gangs-estudio.webp" alt="LTGL y doppel gangs posan juntos en el estudio de LTGL Records, bajo luz rosa" width="1600" height="1067" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/doppel-gangs-b2b.webp" data-caption="B2B en el estudio · Foto: @perri.estudio"><img src="assets/img/doppel-gangs-b2b.webp" alt="B2B en las bandejas del estudio, con doppel gangs al lado" width="1200" height="800" loading="lazy"></button>
+      </div>
+      <p class="kicker">En el estudio · Martes 10.11.26</p>
+      <h3 class="h3">B2B con doppel gangs</h3>
+      <p class="body-d">LTGL recibió en el estudio de LTGL Records a doppel gangs, DJ, productor y músico mendocino, fundador de Perras On The Beach, para un B2B registrado en foto y video.</p>
+      <p class="small">Foto: @perri.estudio</p>
+    </article>
+  </div>
+</section>
+
+<!-- 03 ESCUCHÁ -->
+<section class="sec line-top" id="escucha">
   <div class="wrap">
-    <h2 class="reveal">Sesiones <span>&amp; streams</span></h2>
-    <p class="lead reveal">Sesiones exclusivas y transmisiones en vivo desde el canal de YouTube de LTGL Records.</p>
-    <div class="tabs" id="tabs">
-      <button class="on" data-f="all">Todo</button>
-      <button data-f="ses">Sesiones</button>
-      <button data-f="str">Streams</button>
-      <button data-f="dest">Destacados</button>
+    <div class="sec-head">
+      <p class="eyebrow">03 / Escuchá</p>
+      <h2 class="h2">Música, sets y streams</h2>
+      <p class="lead">Spotify, SoundCloud y YouTube en un solo lugar. Elegí la plataforma y dale play.</p>
     </div>
-    <div class="grid" id="vids"></div>
-    <div class="btns"><a class="btn" href="https://www.youtube.com/@LTGLrecords" target="_blank" rel="noopener">Suscribirse en YouTube</a></div>
+    <div class="hub">
+      <div class="tabs" role="tablist" aria-label="Plataformas">
+        <button class="tab" role="tab" id="tab-spotify" aria-selected="true" aria-controls="panel-spotify" type="button">Spotify</button>
+        <button class="tab" role="tab" id="tab-soundcloud" aria-selected="false" aria-controls="panel-soundcloud" tabindex="-1" type="button">SoundCloud</button>
+        <button class="tab" role="tab" id="tab-youtube" aria-selected="false" aria-controls="panel-youtube" tabindex="-1" type="button">YouTube</button>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-spotify" aria-labelledby="tab-spotify">
+        <div class="embeds" data-embeds="spotify"></div>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-soundcloud" aria-labelledby="tab-soundcloud" hidden>
+        <div class="embeds" data-embeds="soundcloud"></div>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-youtube" aria-labelledby="tab-youtube" hidden>
+        <div class="embeds" data-embeds="youtube"></div>
+      </div>
+    </div>
+    <div class="community">
+      <a class="stat-card" href="https://www.youtube.com/@LTGLrecords" target="_blank" rel="noopener">
+        <p class="stat-k">YouTube</p><p class="stat-v">3,88 K</p><p class="stat-u">suscriptores</p>
+        <p class="stat-d">259 videos · 94.249 vistas · desde 2016</p><p class="stat-go">@LTGLrecords ↗</p>
+      </a>
+      <a class="stat-card" href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener">
+        <p class="stat-k">Instagram</p><p class="stat-v">924</p><p class="stat-u">seguidores</p>
+        <p class="stat-d">181 publicaciones · destacadas por ciclo</p><p class="stat-go">@ltgl.records ↗</p>
+      </a>
+      <a class="stat-card stat-acid" href="https://maps.app.goo.gl/fUDKB1h7j7ADDGUd9" target="_blank" rel="noopener">
+        <p class="stat-k">Google Maps</p><p class="stat-v">5,0 <span class="stars" aria-label="5 de 5 estrellas">★★★★★</span></p><p class="stat-u">85 reseñas</p>
+        <p class="stat-d">Lo que más mencionan: equipos, onda, ambiente, artistas, espacio y streaming.</p><p class="stat-go">Ver reseñas ↗</p>
+      </a>
+    </div>
+    <ul class="reviews">
+      <li>Equipos de primer nivel y gran calidad de sonido e imagen</li>
+      <li>Atención profesional y cálida, todo muy organizado</li>
+      <li>Energía creativa y buena onda en cada sesión</li>
+      <li>Ideal para grabar y transmitir contenido</li>
+    </ul>
   </div>
 </section>
 
-<section id="musica" style="background:var(--panel);border-block:1px solid var(--line)">
+<!-- 04 SESIONES -->
+<section class="sec" id="sesiones">
   <div class="wrap">
-    <h2 class="reveal">Mú<span>sica</span></h2>
-    <p class="lead reveal">Escuchá a LTGL en las plataformas.</p>
-    <div class="embeds reveal">
-      <iframe loading="lazy" src="https://open.spotify.com/embed/artist/4pgM0EbrnHsp8hSyHTbA1T?utm_source=generator&amp;theme=0" height="380" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="LTGL en Spotify"></iframe>
-      <iframe loading="lazy" src="https://open.spotify.com/embed/playlist/0ejznNLZ9ru8kdFgg6xsRY?utm_source=generator&amp;theme=0" height="380" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Playlist en Spotify"></iframe>
-      <iframe class="full" loading="lazy" height="300" scrolling="no" allow="autoplay" title="KURA en SoundCloud" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/686393515&amp;color=%23ff2b2b&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;visual=true"></iframe>
+    <div class="sec-head sec-head-row">
+      <div>
+        <p class="eyebrow">04 / Sesiones &amp; streams</p>
+        <h2 class="h2">Mirá los sets completos</h2>
+      </div>
+      <a class="btn btn-line" href="https://www.youtube.com/@LTGLrecords?sub_confirmation=1" target="_blank" rel="noopener">Suscribite en YouTube</a>
+    </div>
+    <div class="filters" role="group" aria-label="Filtrar videos" id="filters">
+      <button type="button" class="filter is-on" data-f="all" aria-pressed="true">Todo</button>
+      <button type="button" class="filter" data-f="destacados" aria-pressed="false">Destacados</button>
+      <button type="button" class="filter" data-f="house" aria-pressed="false">House</button>
+      <button type="button" class="filter" data-f="breaks" aria-pressed="false">Breaks</button>
+      <button type="button" class="filter" data-f="techno" aria-pressed="false">Techno</button>
+      <button type="button" class="filter" data-f="dnb" aria-pressed="false">Drum &amp; Bass</button>
+      <button type="button" class="filter" data-f="lrs" aria-pressed="false">Live Raw Sessions</button>
+      <button type="button" class="filter" data-f="sesiones" aria-pressed="false">LTGL Sessions</button>
+      <button type="button" class="filter" data-f="streams" aria-pressed="false">Streaming Sessions</button>
+    </div>
+    <div class="video-grid" id="video-grid"></div>
+    <p class="small">Tocá un video: sigue sonando en el reproductor de abajo mientras recorrés la página.</p>
+  </div>
+</section>
+
+<!-- 05 LO QUE HACEMOS -->
+<section class="sec light" id="servicios">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">05 / Lo que hacemos</p>
+      <h2 class="h2">Cuatro áreas, servicios a medida</h2>
+    </div>
+    <div class="cards-4">
+      <article class="svc tilt reveal">
+        <img src="assets/img/servicio-estudio.webp" alt="Mesa de producción del estudio con controladores y monitores" width="772" height="480" loading="lazy">
+        <h3>Estudio de grabación</h3>
+        <ul><li>Grabación y edición de voces</li><li>Producción, mezcla y mastering</li><li>Composición, arreglos y beats</li><li>Clases de producción, DJing e instrumentos</li><li>Cabina DJ y set híbrido por hora</li></ul>
+      </article>
+      <article class="svc tilt reveal">
+        <img src="assets/img/servicio-sello.webp" alt="Guitarras y bajo colgados en la pared del estudio" width="772" height="480" loading="lazy">
+        <h3>Sello discográfico</h3>
+        <ul><li>Sellamos música y artistas</li><li>Distribución digital</li><li>Promoción, marketing y pauta en redes</li><li>Diseño gráfico</li><li>Planificación de lanzamientos</li></ul>
+      </article>
+      <article class="svc tilt reveal">
+        <img src="assets/img/servicio-audiovisual.webp" alt="Toma 360° en una terraza al atardecer" width="772" height="480" loading="lazy">
+        <h3>Productora audiovisual</h3>
+        <ul><li>Ciclos propios</li><li>Streaming multicámara</li><li>Audio y video 360°</li><li>Cobertura de fiestas: foto, video y aftermovie</li><li>Clips cortos para redes</li></ul>
+      </article>
+      <article class="svc tilt reveal">
+        <img src="assets/img/servicio-eventos.webp" alt="Público alrededor de la cabina en una fecha de LTGL Records" width="772" height="480" loading="lazy">
+        <h3>Eventos transmitidos en vivo</h3>
+        <ul><li>Llevamos el estudio a clubes y bares con ciclos temáticos grabados de principio a fin</li><li>Alquiler de equipos con guardia técnica</li></ul>
+      </article>
+    </div>
+    <p class="foot-note">Sin etiquetas: House, Breaks, Techno, Bass Music, Drum &amp; Bass, Hip Hop y World Music conviven en el mismo espacio.</p>
+  </div>
+</section>
+
+<!-- 06 PRODUCCIONES -->
+<section class="sec" id="producciones">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">06 / Producciones</p>
+      <h2 class="h2">Tres formatos propios</h2>
+    </div>
+    <div class="cards-3 prod">
+      <article class="reveal">
+        <div class="stack stack-a">
+          <button class="zoom" type="button" data-zoom="assets/img/prod-streaming-vicky-sand.webp" data-caption="Streaming Sessions en el estudio"><img src="assets/img/prod-streaming-vicky-sand.webp" alt="Manos sobre el controlador y la laptop durante una Streaming Session en el estudio" width="510" height="600" loading="lazy"></button>
+          <button class="zoom" type="button" data-zoom="assets/img/prod-portada-julea.webp" data-caption="Portada del especial Year-End de Streaming Sessions"><img src="assets/img/prod-portada-julea.webp" alt="Portada de YouTube de Streaming Sessions: Forero B2B LTGL" width="510" height="286" loading="lazy"></button>
+          <button class="zoom" type="button" data-zoom="assets/img/prod-portada-jotaeme.webp" data-caption="Portada de Streaming Sessions: doppel gangs B2B LTGL"><img src="assets/img/prod-portada-jotaeme.webp" alt="Portada de YouTube de Streaming Sessions: doppel gangs B2B LTGL" width="510" height="286" loading="lazy"></button>
+        </div>
+        <h3 class="h3">Streaming Sessions</h3>
+        <p class="kicker">Mensual · En vivo · Indoor · YouTube</p>
+        <p class="body-d">Una vez por mes el estudio se vuelve un espacio de libertad creativa: sets en vivo de <b>talento nacional e internacional</b>, con material audiovisual exclusivo para cada artista.</p>
+      </article>
+      <article class="reveal">
+        <div class="stack stack-b">
+          <button class="zoom" type="button" data-zoom="assets/img/prod-showcase-1.webp" data-caption="Special Showcase en el estudio"><img src="assets/img/prod-showcase-1.webp" alt="Dos artistas posando en un Special Showcase en el estudio" width="510" height="600" loading="lazy"></button>
+          <button class="zoom" type="button" data-zoom="assets/img/prod-showcase-2.webp" data-caption="Special Showcase en el estudio"><img src="assets/img/prod-showcase-2.webp" alt="Artistas en el estudio durante un Special Showcase" width="510" height="600" loading="lazy"></button>
+        </div>
+        <h3 class="h3">Special Showcase</h3>
+        <p class="kicker">Hasta 2 h 30 · 360° · Entrevista</p>
+        <p class="body-d">Experiencia curada y multigénero: set, <b>entrevista íntima</b> al cierre, After Session, flyer y piezas para redes.</p>
+        <p class="small">22.01.26 · M:Pathy (UK): 2 h de minimal DnB + entrevista, con MHFZ, Michael Timothy y Ryobra. After: M:Pathy + LTGL + DMF.</p>
+      </article>
+      <article class="reveal">
+        <div class="stack stack-b">
+          <button class="zoom" type="button" data-zoom="assets/img/prod-sessions-360.webp" data-caption="LTGL Sessions en 360°"><img src="assets/img/prod-sessions-360.webp" alt="Toma 360° tipo planeta de una LTGL Session al aire libre" width="510" height="600" loading="lazy"></button>
+          <button class="zoom" type="button" data-zoom="assets/img/prod-sessions-sunset.webp" data-caption="LTGL Sessions al atardecer"><img src="assets/img/prod-sessions-sunset.webp" alt="Set al atardecer en una terraza, con una cúpula de fondo" width="510" height="600" loading="lazy"></button>
+        </div>
+        <h3 class="h3">LTGL Sessions</h3>
+        <p class="kicker">Outdoor · 360° · YouTube</p>
+        <p class="body-d">Sets exclusivos grabados fuera del estudio, en <b>diversas locaciones geográficas</b>.</p>
+        <p class="tline"><b>Sunset</b> · al atardecer<br><b>Soulfull DnB</b> · en terraza<br><b>Arrecifes</b> · norte de la provincia de Bs As</p>
+      </article>
     </div>
   </div>
 </section>
 
-<section id="contacto">
-  <div class="wrap two" style="align-items:start">
-    <div class="info reveal">
-      <h2>Con<span>tacto</span></h2>
-      <p>¿Querés grabar, producir, sumarte a un stream o lanzar con el sello? Escribime.</p>
-      <p><strong>Mail:</strong> <a href="mailto:contactol.t.g.l@gmail.com">contactol.t.g.l@gmail.com</a></p>
-      <p><strong>Instagram LTGL:</strong> <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">@ltgl___</a></p>
-      <p><strong>Instagram sello:</strong> <a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener">@ltgl.records</a></p>
-      <p><strong>YouTube:</strong> <a href="https://www.youtube.com/@LTGLrecords" target="_blank" rel="noopener">@LTGLrecords</a></p>
-      <p><strong>Spotify:</strong> <a href="https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T" target="_blank" rel="noopener">LTGL</a></p>
-      <p><strong>Estudio:</strong> Parque Chacabuco, CABA · <a href="https://maps.app.goo.gl/fUDKB1h7j7ADDGUd9" target="_blank" rel="noopener">Ver en Google Maps</a></p>
+<!-- 07 TEMPORADA -->
+<section class="sec line-top" id="temporada">
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <div>
+        <p class="eyebrow">07 / Ciclos propios</p>
+        <h2 class="h2">Temporada 2026</h2>
+      </div>
+      <p class="lead lead-sm">También en 2026: Streaming Special Showcase con M:Pathy (UK) en enero y Conceptual [Techno] Vol. I con Doom In I en El Quinto Sueño (26/06).</p>
     </div>
-    <form class="reveal" id="form" action="https://formspree.io/f/mdobbwnl" method="POST">
-      <input name="nombre" placeholder="Nombre" required>
-      <input name="email" type="email" placeholder="Mail" required>
-      <textarea name="mensaje" placeholder="Contanos tu proyecto" required></textarea>
-      <button class="btn fill" type="submit">Enviar</button>
-      <p id="msg" role="status"></p>
-    </form>
+
+    <div class="cycle">
+      <div class="cycle-head">
+        <h3 class="h3">Live Raw Sessions</h3>
+        <p class="kicker">1.er semestre · House, Breaks, Techno y Bass</p>
+      </div>
+      <div class="rail" data-rail>
+        <button class="zoom r-wide" type="button" data-zoom="assets/img/lrs-flyer-vol1.webp" data-caption="Flyer de Live Raw Sessions Vol. I"><img src="assets/img/lrs-flyer-vol1.webp" alt="Flyer de Live Raw Sessions Vol. I" width="784" height="440" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/lrs-vol5-terraza.webp" data-caption="Live Raw Sessions Vol. V · Terraza de Niceto"><img src="assets/img/lrs-vol5-terraza.webp" alt="Artistas en la cabina de Live Raw Sessions Vol. V, en la terraza de Niceto" width="400" height="440" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/lrs-vol3-mezcla.webp" data-caption="Live Raw Sessions Vol. III · Niceto Bar"><img src="assets/img/lrs-vol3-mezcla.webp" alt="DJ en la mezcladora durante Live Raw Sessions Vol. III" width="400" height="440" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/red-lrs5-microfono.webp" data-caption="Live Raw Sessions Vol. V"><img src="assets/img/red-lrs5-microfono.webp" alt="Dos artistas posando con micrófono en Live Raw Sessions Vol. V" width="1120" height="1080" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/red-lrs1-publico.webp" data-caption="Live Raw Sessions Vol. I"><img src="assets/img/red-lrs1-publico.webp" alt="Público en Live Raw Sessions Vol. I" width="1120" height="1080" loading="lazy"></button>
+      </div>
+      <ol class="eds">
+        <li><span>Vol. I</span>House, Breaks &amp; Techno</li>
+        <li><span>Vol. II</span>HUM · Rosario</li>
+        <li><span>Vol. III</span>Drum &amp; Bass · Niceto Bar · LTGL B2B CCX</li>
+        <li><span>Vol. IV</span>Fractal Bar x TCQ · sáb 18/04 · LTGL B2B DMF</li>
+        <li><span>Vol. V</span>Broken Rhythms &amp; Bass · Niceto Terraza · LTGL B2B STRÆY</li>
+      </ol>
+    </div>
+
+    <div class="cycle">
+      <div class="cycle-head">
+        <h3 class="h3">Otro Concepto</h3>
+        <p class="kicker">Ago–Nov · Otra Historia CC, Estomba 851</p>
+      </div>
+      <div class="rail" data-rail>
+        <button class="zoom" type="button" data-zoom="assets/img/oc-2026.webp" data-caption="Otro Concepto 2026"><img src="assets/img/oc-2026.webp" alt="DJs en la cabina de Otro Concepto, bajo luz azul" width="392" height="440" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/oc-vol2-bn.webp" data-caption="Otro Concepto Vol. II"><img src="assets/img/oc-vol2-bn.webp" alt="DJ en la cabina durante Otro Concepto Vol. II" width="392" height="440" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/oc-vol2-gorra.webp" data-caption="Otro Concepto Vol. II"><img src="assets/img/oc-vol2-gorra.webp" alt="DJ con gorra en la cabina de Otro Concepto Vol. II" width="392" height="440" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/oc-vol1-rojo.webp" data-caption="Otro Concepto Vol. I"><img src="assets/img/oc-vol1-rojo.webp" alt="DJ en la mezcladora en Otro Concepto Vol. I" width="392" height="440" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/servicio-eventos.webp" data-caption="Público alrededor de la cabina"><img src="assets/img/servicio-eventos.webp" alt="Público alrededor de la cabina durante Otro Concepto" width="772" height="480" loading="lazy"></button>
+      </div>
+      <ol class="eds">
+        <li><span>Vol. I</span>Sáb 29/08 · Side A: Drum &amp; Bass + Side B: Bass Music · LTGL B2B Nico Brito · LTGL B2B Beasound</li>
+        <li><span>Vol. II</span>Sáb 19/09 · Bass Music: UKG, Dubstep y Breakbeat · Forero · Bad Boy Orange · LTGL B2B DMF</li>
+      </ol>
+      <p class="small">Crews invitadas: Garash Club, RGB Collective, Swerv Crew, Bad Boy Orange, Anti Crew, Liquidme Team, +160 family, Wave, Killerdrumz y D4L. Visuales: N3ssion.</p>
+    </div>
+
+    <div class="cycle cycle-close">
+      <p class="eyebrow">Temporada 2026 · Cierre</p>
+      <h3 class="h2-sm">Aniversario y Year-End</h3>
+      <div class="rail rail-tall" data-rail>
+        <button class="zoom" type="button" data-zoom="assets/img/aniv-instrumento.webp" data-caption="Aniversario 2026"><img src="assets/img/aniv-instrumento.webp" alt="DJ con remera LTGL tocando un instrumento propio en el Aniversario 2026" width="600" height="560" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/aniv-cabina.webp" data-caption="Aniversario 2026"><img src="assets/img/aniv-cabina.webp" alt="Cabina con aro de luz durante el Aniversario 2026" width="968" height="560" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/ye-cabina-arriba.webp" data-caption="Year-End 2026"><img src="assets/img/ye-cabina-arriba.webp" alt="DJ en la cabina visto desde arriba durante el Year-End 2026" width="300" height="560" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/ye-vocalista-dj.webp" data-caption="Year-End 2026"><img src="assets/img/ye-vocalista-dj.webp" alt="Vocalista con micrófono y DJ en la cabina del Year-End 2026" width="300" height="560" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/ye-vocalista.webp" data-caption="Year-End 2026"><img src="assets/img/ye-vocalista.webp" alt="Vocalista cantando en el Year-End 2026" width="300" height="560" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/ye-killerdrumz.webp" data-caption="Year-End 2026"><img src="assets/img/ye-killerdrumz.webp" alt="Crew de Drum and Bass en la cabina del Year-End 2026" width="300" height="560" loading="lazy"></button>
+        <button class="zoom" type="button" data-zoom="assets/img/ye-b2b.webp" data-caption="Year-End 2026"><img src="assets/img/ye-b2b.webp" alt="Back to back en la cabina durante el Year-End 2026" width="304" height="560" loading="lazy"></button>
+      </div>
+      <div class="cards-2">
+        <div>
+          <h4 class="h3">Aniversario</h4>
+          <p class="kicker">Sáb 10.10 · House, Breaks &amp; Techno</p>
+          <p class="body-d">Otro año festejando el sello y la productora en Otra Historia CC, convocando a nuevos artistas a sumarse al plantel. Visuales: N3ssion.</p>
+          <div class="lineup">
+            <p>JD Selvagem <i>b2b</i> Favio Andradres</p>
+            <p>Pires <i>b2b</i> Sampled Wax</p>
+            <p>DMF <i>b2b</i> Malandro Retro</p>
+            <p>LTGL <i>b2b</i> CH-Hanley</p>
+            <p>Nicolas Rademakers <i>b2b</i> Mauro AKA Mauro</p>
+          </div>
+        </div>
+        <div>
+          <h4 class="h3">Year-End</h4>
+          <p class="kicker">Sáb 05.12 · 22 a 6 h · Otra Historia CC</p>
+          <p class="body-d">El cierre de temporada que se repite cada fin de año: <b>7 crews de D&amp;B y 8 horas de música</b>. Host: Bad Venus · Visuales: N3ssion.</p>
+          <ul class="chips"><li>Killerdrumz</li><li>Atypical</li><li>Liquidme</li><li class="on">LTGL Records</li><li>OH</li><li>Wave</li><li>DNB4Life</li></ul>
+          <blockquote class="quote">“De nicho pero no para puristas.”</blockquote>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<footer>© <span id="y"></span> LTGL Records · Buenos Aires, Argentina</footer>
+<!-- 08 FORMATOS Y EQUIPAMIENTO -->
+<section class="sec line-top" id="formatos">
+  <div class="split split-rev">
+    <div class="split-media stack-v">
+      <img src="assets/img/formatos-violeta.webp" alt="DJ en la cabina bajo luz violeta" width="960" height="1080" loading="lazy">
+      <img src="assets/img/formatos-estudio.webp" alt="Dos artistas posando en el estudio LTGL Records" width="960" height="1080" loading="lazy">
+    </div>
+    <div class="split-text wrap-pad">
+      <p class="eyebrow">08 / Formatos y equipamiento</p>
+      <h2 class="h2">Paquetes y equipos</h2>
+      <p class="small">Todo el equipamiento se alquila por jornada, con traslado y guardia técnica · También: Voz Pro · Tarifas a pedido. Tocá un paquete para consultar por WhatsApp.</p>
+      <div class="packs" id="packs">
+        <button class="pack tilt" type="button" data-pack="Podcast / Live Set"><span>01</span><b>Podcast / Live Set</b><em>Hasta 1 h, un estilo. Audio y video 360°, ideal para YouTube y Reels.</em></button>
+        <button class="pack tilt" type="button" data-pack="Special Showcase"><span>02</span><b>Special Showcase</b><em>Set de hasta 2 h 30, entrevista íntima con el artista y piezas para redes.</em></button>
+        <button class="pack tilt" type="button" data-pack="Full Content 360"><span>03</span><b>Full Content 360</b><em>Cabina a elección (XDJ, CDJ o tornamesas) con Xone:43 y captura de audio y video.</em></button>
+        <button class="pack tilt" type="button" data-pack="Full Artist Experience"><span>04</span><b>Full Artist Experience</b><em>Cobertura total de tu evento: foto, video, streaming y aftermovie.</em></button>
+        <button class="pack tilt" type="button" data-pack="Abono mensual"><span>05</span><b>Abonos mensuales</b><em>Práctica de DJ (10 h al mes) o producción musical (4 clases, 20% de ahorro).</em></button>
+        <button class="pack tilt" type="button" data-pack="Collective Concept"><span>06</span><b>Collective Concept <small>nuevo</small></b><em>Tu colectivo, crew o fiesta al estudio para una sesión en vivo.</em></button>
+      </div>
+      <p class="label">Equipamiento</p>
+      <div class="gear">
+        <p><b>Cabina DJ</b> · 2× Pioneer XDJ-1000 MKII · 2× Audio-Technica AT-LP120 · 2× Pioneer CDJ-800 MKII · Allen &amp; Heath Xone:43</p>
+        <p><b>Producción &amp; live</b> · Ableton Push 2 · Akai APC40 · Akai MPK25 · Roland TR-8S · Korg Minilogue XD · Arturia MiniFreak · Behringer Crave</p>
+        <p><b>Instrumentos &amp; captura</b> · Guitarra Charvel DS2 · Bajo Jazz Bass · Marshall AVT2000 · Monitores KRK Rokit · Insta360 X5 8K · WAV 24-bit</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<script>
-// Videos reales tomados de las páginas anteriores. Títulos pendientes: reemplazá "t" cuando quieras.
-const V=[
- {id:'8yTQ19bNT78',g:'dest'},{id:'nQAA9tZhIXs',g:'dest'},
- {id:'EZ0pvTA7clk',g:'ses'},{id:'rz1NQfD2Z6Q',g:'ses'},{id:'_LDE4Mk62GY',g:'ses'},{id:'mqhYXrEpeC4',g:'ses'},
- {id:'8xxb08qOtLg',g:'str'},{id:'nsT98d-qUmQ',g:'str'},{id:'DHvYklqasBo',g:'str'},{id:'eFYTSgcScPs',g:'str'}
-];
-const box=document.getElementById('vids');
-V.forEach(v=>{
-  const d=document.createElement('div');
-  d.className='vid';d.dataset.g=v.g;
-  d.style.backgroundImage=`url(https://i.ytimg.com/vi/${v.id}/hqdefault.jpg)`;
-  d.setAttribute('role','button');d.tabIndex=0;d.setAttribute('aria-label','Reproducir video');
-  const play=()=>{d.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video de LTGL"></iframe>`;d.style.setProperty('--x','0')};
-  d.onclick=play;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}};
-  box.appendChild(d);
-});
-document.getElementById('tabs').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  const f=b.dataset.f;
-  document.querySelectorAll('.vid').forEach(v=>v.classList.toggle('hide',f!=='all'&&v.dataset.g!==f));
-};
-// menú móvil
-const menu=document.getElementById('menu');
-document.getElementById('burger').onclick=()=>menu.classList.toggle('open');
-menu.onclick=e=>{if(e.target.tagName==='A')menu.classList.remove('open')};
-// resaltar sección activa
-const links=[...menu.querySelectorAll('a')];
-const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-document.querySelectorAll('section').forEach(s=>spy.observe(s));
-// reveal al hacer scroll
-const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>rv.observe(el));
-// formulario con Formspree (sin recargar)
-const form=document.getElementById('form'),msg=document.getElementById('msg');
-form.onsubmit=async e=>{
-  e.preventDefault();msg.textContent='Enviando…';
-  try{
-    const r=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
-    if(r.ok){msg.textContent='¡Mensaje enviado! Te respondo pronto.';form.reset()}
-    else msg.textContent='No se pudo enviar. Probá escribiendo directo al mail.';
-  }catch{msg.textContent='Error de conexión. Probá escribiendo directo al mail.'}
-};
+<!-- 09 MERCH -->
+<section class="sec light" id="merch">
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <div>
+        <p class="eyebrow">09 / Merch oficial</p>
+        <h2 class="h2">Colección 26/27 y LTGL Studio</h2>
+      </div>
+      <p class="lead lead-sm">Remeras negras con estampas propias diseñadas por <b>Chummbeat (Garry Peña) de Darry</b>: la colección 2026/27 y la línea LTGL Studio, más baby tees, buzos y gorras.</p>
+    </div>
+    <div class="carousel3d" id="merch-3d" aria-roledescription="carrusel" aria-label="Merch en 3D">
+      <div class="c3-stage"><div class="c3-ring" id="c3-ring">
+        <figure><img src="assets/img/merch-remera-2526.webp" alt="Mockup de la remera 2025/26, frente y espalda" width="990" height="552" loading="lazy"><figcaption>Remera 25/26 · frente y espalda</figcaption></figure>
+        <figure><img src="assets/img/merch-remera-ltgl.webp" alt="Mockup de remera LTGL" width="494" height="660" loading="lazy"><figcaption>No Gender Identity</figcaption></figure>
+        <figure><img src="assets/img/merch-studio-1.webp" alt="Mockup de musculosa LTGL Studio" width="494" height="660" loading="lazy"><figcaption>LTGL Studio</figcaption></figure>
+        <figure><img src="assets/img/merch-studio-2.webp" alt="Mockup de remera LTGL Studio" width="494" height="660" loading="lazy"><figcaption>LTGL Studio</figcaption></figure>
+        <figure><img src="assets/img/uso-estampa-espalda.webp" alt="Remeras LTGL en la cabina, vistas de espalda" width="1384" height="800" loading="lazy"><figcaption>En la cabina</figcaption></figure>
+        <figure><img src="assets/img/uso-dj-remera.webp" alt="DJ con remera LTGL Studio" width="668" height="800" loading="lazy"><figcaption>LTGL Studio · espalda</figcaption></figure>
+        <figure><img src="assets/img/uso-publico-remera.webp" alt="Público con remera de LTGL Records" width="668" height="800" loading="lazy"><figcaption>En la pista</figcaption></figure>
+        <figure><img src="assets/img/uso-retrato-atardecer.webp" alt="Retrato al atardecer con gorra y buzo de LTGL Records" width="680" height="1648" loading="lazy"><figcaption>Gorra y buzo</figcaption></figure>
+      </div></div>
+      <div class="c3-controls">
+        <button class="round" type="button" id="c3-prev" aria-label="Anterior">←</button>
+        <p class="hint">Arrastrá para girar</p>
+        <button class="round" type="button" id="c3-next" aria-label="Siguiente">→</button>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile tilt"><p>Logo 2D</p><img src="assets/brand/isotipo.webp" alt="Logo 2D de LTGL Records" width="587" height="600" loading="lazy"></div>
+      <div class="tile tilt"><p>Logo 3D</p><img src="assets/brand/logo-3d.webp" alt="Logo 3D de LTGL Records" width="1000" height="964" loading="lazy"></div>
+      <div class="tile tilt"><p>Logo circular</p><img src="assets/brand/logo-circular.webp" alt="Logo circular de LTGL Records" width="675" height="645" loading="lazy"></div>
+      <div class="tile tilt"><p>Estampa baby tee</p><img src="assets/brand/estampa-babytee.webp" alt="Estampa LTGL Studio para baby tee" width="1000" height="543" loading="lazy"></div>
+      <div class="tile tilt"><p>Estampa buzo</p><img src="assets/brand/wordmark.png" alt="Estampa LTGL Records para buzo" width="591" height="161" loading="lazy"></div>
+    </div>
+    <p class="foot-note">Artistas, crews y público llevan la marca en cada fecha y en cada sesión. Más en las destacadas «Merch Oficial» de <a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener">@ltgl.records</a>.</p>
+  </div>
+</section>
 
-document.getElementById('y').textContent=new Date().getFullYear();
-</script>
+<!-- 10 INSTAGRAM -->
+<section class="sec" id="instagram">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">10 / Instagram</p>
+      <h2 class="h2">Seguinos en las dos cuentas</h2>
+    </div>
+    <div class="ig-profiles">
+      <a class="ig-card tilt" href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">
+        <span class="ig-avatar"><img src="assets/img/ltgl-estudio-piso.webp" alt="" width="1100" height="1956" loading="lazy"></span>
+        <span class="ig-txt"><b>@ltgl___</b><span>LTGL · artista, DJ y productor</span></span>
+        <span class="btn btn-acid btn-sm">Seguir</span>
+      </a>
+      <a class="ig-card tilt" href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener">
+        <span class="ig-avatar ig-avatar-logo"><img src="assets/brand/logo-circular.webp" alt="" width="675" height="645" loading="lazy"></span>
+        <span class="ig-txt"><b>@ltgl.records</b><span>Estudio · Sello · Productora · 924 seguidores</span></span>
+        <span class="btn btn-acid btn-sm">Seguir</span>
+      </a>
+    </div>
+    <div class="ig-feed" id="ig-feed" aria-live="polite">
+      <a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener"><img src="assets/img/ye-killerdrumz.webp" alt="Year-End 2026 en @ltgl.records" width="300" height="560" loading="lazy"></a>
+      <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener"><img src="assets/img/set-160-ltgl.webp" alt="Set de LTGL en +160, en @ltgl___" width="1400" height="788" loading="lazy"></a>
+      <a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener"><img src="assets/img/oc-vol1-rojo.webp" alt="Otro Concepto Vol. I en @ltgl.records" width="392" height="440" loading="lazy"></a>
+      <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener"><img src="assets/img/doppel-gangs-b2b.webp" alt="B2B con doppel gangs en @ltgl___" width="1200" height="800" loading="lazy"></a>
+      <a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener"><img src="assets/img/uso-publico-remera.webp" alt="Merch en la pista, en @ltgl.records" width="668" height="800" loading="lazy"></a>
+      <a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener"><img src="assets/img/lrs-vol5-terraza.webp" alt="Live Raw Sessions Vol. V en @ltgl.records" width="400" height="440" loading="lazy"></a>
+    </div>
+    <p class="small" id="ig-note">Fotos de la temporada 2026 · tocá cualquiera para ir al perfil.</p>
+  </div>
+</section>
+
+<!-- 11 EQUIPO Y RED -->
+<section class="sec line-top" id="equipo">
+  <div class="split">
+    <div class="split-media stack-v">
+      <img src="assets/img/red-lrs5-microfono.webp" alt="Dos artistas posando con micrófono en Live Raw Sessions Vol. V" width="1120" height="1080" loading="lazy">
+      <img src="assets/img/red-lrs1-publico.webp" alt="Público en Live Raw Sessions Vol. I" width="1120" height="1080" loading="lazy">
+    </div>
+    <div class="split-text wrap-pad">
+      <p class="eyebrow">11 / Equipo y red</p>
+      <h2 class="h2">Las personas detrás</h2>
+      <ul class="team">
+        <li><span>CEO &amp; Dirección</span><b>Laureano González</b> <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">@ltgl___</a></li>
+        <li><span>Social Media</span><b>Andrea Lucía Camacaro</b> <a href="https://www.instagram.com/andrealuciact/" target="_blank" rel="noopener">@andrealuciact</a></li>
+        <li><span>Logística &amp; Operaciones</span><b>Garry Peña</b> <a href="https://www.instagram.com/chummbeat/" target="_blank" rel="noopener">@chummbeat</a></li>
+        <li><span>Fotografía</span><b>Fabi</b> <a href="https://www.instagram.com/mari1dog/" target="_blank" rel="noopener">@mari1dog</a></li>
+        <li><span>RRPP</span><b>Carlos Hanley Buroni</b> <a href="https://www.instagram.com/ch_hanley/" target="_blank" rel="noopener">@ch_hanley</a></li>
+        <li><span>Filmmaker</span><b>Perri</b> <a href="https://www.instagram.com/perri.estudio/" target="_blank" rel="noopener">@perri.estudio</a></li>
+        <li><span>Dirección de arte</span><b>Lautaro Nessi</b> <a href="https://www.instagram.com/n3ssion/" target="_blank" rel="noopener">@n3ssion</a></li>
+        <li><span>Legales</span><b>Jeremías Knabe</b> <a href="https://www.instagram.com/jereknabe/" target="_blank" rel="noopener">@jereknabe</a></li>
+      </ul>
+      <p class="label">Nuestra red</p>
+      <div class="net">
+        <p><b>Venues</b> · Otra Historia CC · Niceto Bar · Fractal Bar x TCQ · HUM (Rosario) · El Quinto Sueño</p>
+        <p><b>Crews, colectivos y sellos</b> · Doom In I · Liquidme · Killerdrumz · Wave · DNB4Life · Basscraft · Atypical · Garash Club · RGB Collective · Swerv Crew · Anti Crew · +160 family · Aguantadero Bass · Omen Records · Syntherraneo</p>
+        <p><b>Foto y visuales</b> · N3ssion · full_toe · Perri Estudio · Soulpic · KorehFx · Vitaminaz</p>
+        <p><b>Cabina compartida</b> · L-Side (BR) · Inguerzon (CL) · Forero (CL) · M:Pathy (UK) · Bad Boy Orange · DJ Buey · +30 artistas y 11 crews en 2026</p>
+      </div>
+      <p class="small">¿Querés sumarte al plantel o colaborar? Escribinos a <a href="mailto:contactol.t.g.l@gmail.com">contactol.t.g.l@gmail.com</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 VISIÓN 2027 Y CONTACTO -->
+<section class="sec line-top" id="contacto">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div>
+        <p class="eyebrow">12 / Visión 2027 y contacto</p>
+        <h2 class="h2">Del estudio a la calle</h2>
+        <p class="body-d">El estudio nos queda chico: llevamos las sesiones a un <b>ciclo en vivo</b> que recorre distintos lugares. Para 2027 buscamos alianzas con clubes, bares, marcas, productoras y colectivos.</p>
+        <ol class="vrows">
+          <li><span>01</span><b>Fechas grabadas y en vivo:</b> cada evento se graba y se transmite.</li>
+          <li><span>02</span><b>Contenido profesional:</b> fotógrafo y filmmaker propios.</li>
+          <li><span>03</span><b>Comunidad en crecimiento:</b> 3,88 K en YouTube, 924 en Instagram.</li>
+        </ol>
+        <dl class="contact-list">
+          <div><dt>WhatsApp</dt><dd><a href="https://wa.me/5491173632176" target="_blank" rel="noopener">+54 11 7363-2176</a></dd></div>
+          <div><dt>Email</dt><dd><a href="mailto:contactol.t.g.l@gmail.com">contactol.t.g.l@gmail.com</a></dd></div>
+          <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener">@ltgl.records</a> · <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">@ltgl___</a></dd></div>
+          <div><dt>Estudio</dt><dd><a href="https://maps.app.goo.gl/fUDKB1h7j7ADDGUd9" target="_blank" rel="noopener">Francisco Bilbao 1397, Parque Chacabuco, CABA ↗</a></dd></div>
+          <div><dt>Horarios</dt><dd>Lun a vie 9:30–20:00 · Sáb 10:00–14:00</dd></div>
+        </dl>
+      </div>
+      <form class="form" id="form" action="https://formspree.io/f/mdobbwnl" method="POST">
+        <p class="form-k">Escribinos</p>
+        <p class="body-d">Grabar, producir, sumarte a un stream, lanzar con el sello o contratar a LTGL.</p>
+        <div class="form-grid">
+          <label>Nombre<input id="f-nombre" name="nombre" autocomplete="name" required></label>
+          <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+          <label class="full">Me interesa
+            <select id="f-motivo" name="motivo">
+              <option>Grabar en el estudio</option>
+              <option>Booking LTGL (DJ set, Live, Hybrid)</option>
+              <option>Lanzar con el sello</option>
+              <option>Cobertura audiovisual de mi evento</option>
+              <option>Alquiler de equipos</option>
+              <option>Clases o abono mensual</option>
+              <option>Alianza 2027</option>
+            </select>
+          </label>
+          <label class="full">Mensaje<textarea id="f-mensaje" name="mensaje" rows="4" required></textarea></label>
+        </div>
+        <div class="actions">
+          <button class="btn btn-acid" type="submit">Enviar</button>
+          <button class="btn btn-line" type="button" id="f-wa">Mandarlo por WhatsApp</button>
+        </div>
+        <p class="form-msg" id="form-msg" role="status"></p>
+      </form>
+    </div>
+    <div class="map" id="map" data-src="https://www.google.com/maps?q=Francisco+Bilbao+1397,+Parque+Chacabuco,+Buenos+Aires&amp;output=embed">
+      <button class="btn btn-line" type="button" id="map-load">Ver el mapa del estudio</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="brand"><img src="assets/brand/isotipo.webp" alt="" width="28" height="29" loading="lazy"><img src="assets/brand/wordmark.png" alt="LTGL Records" width="81" height="22" loading="lazy"></div>
+    <ul class="footer-links">
+      <li><a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">@ltgl___</a></li>
+      <li><a href="https://www.instagram.com/ltgl.records/" target="_blank" rel="noopener">@ltgl.records</a></li>
+      <li><a href="https://www.youtube.com/@LTGLrecords" target="_blank" rel="noopener">YouTube</a></li>
+      <li><a href="https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T" target="_blank" rel="noopener">Spotify</a></li>
+      <li><a href="https://soundcloud.com/laureano-gonzalez-lohmann" target="_blank" rel="noopener">SoundCloud</a></li>
+      <li><a href="https://www.facebook.com/LTGLrecords/" target="_blank" rel="noopener">Facebook</a></li>
+    </ul>
+    <p>© <span id="year">2026</span> LTGL Records · Buenos Aires, Argentina</p>
+  </div>
+</footer>
+
+<!-- Reproductor persistente -->
+<aside class="player" id="player" aria-label="Reproductor" hidden>
+  <div class="player-bar">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p class="player-title" id="player-title">Reproduciendo</p>
+    <a class="player-yt" id="player-yt" href="https://www.youtube.com/@LTGLrecords" target="_blank" rel="noopener" aria-label="Abrir en YouTube">↗</a>
+    <button type="button" id="player-min" aria-label="Minimizar reproductor" aria-expanded="true">–</button>
+    <button type="button" id="player-close" aria-label="Cerrar reproductor">×</button>
+  </div>
+  <div class="player-frame" id="player-frame"></div>
+</aside>
+
+<!-- Visor de fotos -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+  <button class="lb-close" type="button" id="lb-close" aria-label="Cerrar">×</button>
+  <button class="lb-nav lb-prev" type="button" id="lb-prev" aria-label="Foto anterior">←</button>
+  <figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+  <button class="lb-nav lb-next" type="button" id="lb-next" aria-label="Foto siguiente">→</button>
+</div>
+
+<script src="js/config.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
