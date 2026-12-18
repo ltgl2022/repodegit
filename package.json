@@ -1,9 +1,9 @@
 {
   "name": "ltglrecords-web",
   "private": true,
-  "description": "Sitio de LTGL Records (ltglrecords.com). El logo 3D se compila desde src/logo3d.js a js/logo3d.js.",
+  "description": "Sitio de LTGL Records (ltglrecords.com). El logo 3D y el recorrido 3D del estudio se compilan desde src/ a js/.",
   "scripts": {
-    "build": "esbuild src/logo3d.js --bundle --format=esm --minify --target=es2020 --outfile=js/logo3d.js --legal-comments=none"
+    "build": "rm -rf js/chunks && esbuild src/logo3d.js src/studio3d.js --bundle --splitting --format=esm --minify --target=es2020 --outdir=js --chunk-names=chunks/[name]-[hash] --legal-comments=none"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

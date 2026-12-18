@@ -232,13 +232,36 @@ function showVideoFallback() {
   v.hidden = false;
   if (!reduced) { v.preload = 'auto'; v.play().catch(() => {}); }
 }
-if (hasWebGL()) {
+function loadLogo() {
   import('./logo3d.js')
     .then((m) => m.initLogo3D({ canvas: $('#logo3d'), svgUrl: 'assets/brand/isotipo.svg', bpm, reducedMotion: reduced }))
     .then((ctrl) => { logo = ctrl; logo.setBpm(bpm); if (location.search.includes('debug')) window.__ltglLogo = ctrl; })
     .catch((err) => { console.warn('Logo 3D no disponible:', err); showVideoFallback(); });
-} else {
+}
+if (!hasWebGL()) {
   showVideoFallback();
+} else if (document.getElementById('estudio')) {
+  // con el estudio 3D arriba, el logo se arma recién cuando la portada se acerca
+  new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); loadLogo(); } }, { rootMargin: '300px 0px' }).observe(hero);
+} else {
+  loadLogo();
+}
+
+/* ---------- recorrido 3D del estudio (portada) ---------- */
+const room = $('#estudio');
+const saveData = navigator.connection && navigator.connection.saveData;
+if (room && hasWebGL() && !saveData) {
+  room.hidden = false;
+  document.documentElement.classList.add('has-room');
+  $$('.nav .brand').forEach((a) => a.setAttribute('href', '#estudio'));
+  import('./studio3d.js')
+    .then((m) => m.initStudio({ section: room, config: C, reducedMotion: reduced, debug: location.search.includes('debug') }))
+    .catch((err) => {
+      console.warn('Recorrido 3D no disponible:', err);
+      room.hidden = true;
+      document.documentElement.classList.remove('has-room');
+      $$('.nav .brand').forEach((a) => a.setAttribute('href', '#inicio'));
+    });
 }
 
 /* ---------- escuchá: pestañas y reproductores ---------- */
