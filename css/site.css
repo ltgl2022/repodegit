@@ -465,8 +465,10 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: v
 .room-pin[hidden] { display: none; }
 .room-pin-dot { position: relative; width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(14,14,16,.6); border: 2px solid var(--acid); color: var(--acid); font: 600 13px/1 var(--f-mono); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: roomPulse 2.6s infinite; transition: background .2s, color .2s; }
 .room-pin-dot:empty::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--acid); transition: background .2s; }
-.room-pin-t { font: 600 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; background: rgba(14,14,16,.82); border: 1px solid var(--line2); padding: 7px 10px; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .2s var(--ease); pointer-events: none; }
-.room-pin:hover .room-pin-t, .room-pin:focus-visible .room-pin-t, .room-pin.is-on .room-pin-t, .room-pin.is-hover .room-pin-t { opacity: 1; transform: none; }
+.room-pin-t { position: absolute; left: 40px; top: 50%; translate: 0 -50%; font: 600 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; background: rgba(14,14,16,.82); border: 1px solid var(--line2); padding: 7px 10px; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .2s var(--ease); pointer-events: none; }
+/* cerca del borde derecho, el nombre se abre hacia la izquierda */
+.room-pin.is-flip .room-pin-t { left: auto; right: 40px; transform: translateX(6px); }
+.room-pin:hover .room-pin-t, .room-pin:focus-visible .room-pin-t, .room-pin.is-on .room-pin-t, .room-pin.is-hover .room-pin-t { opacity: 1; transform: none; pointer-events: auto; }
 .room-pin:hover .room-pin-dot, .room-pin.is-on .room-pin-dot, .room-pin.is-hover .room-pin-dot { background: var(--acid); color: var(--acid-ink); }
 .room-pin:hover .room-pin-dot:empty::after, .room-pin.is-on .room-pin-dot:empty::after, .room-pin.is-hover .room-pin-dot:empty::after { background: var(--acid-ink); }
 @keyframes roomPulse { 0% { box-shadow: 0 0 0 0 rgba(198,244,50,.45); } 70% { box-shadow: 0 0 0 12px rgba(198,244,50,0); } 100% { box-shadow: 0 0 0 0 rgba(198,244,50,0); } }

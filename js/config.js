@@ -56,7 +56,7 @@ window.LTGL = {
       escritorio: { lugar: 'Escritorio', titulo: 'Servicios', bajada: 'KRK, Apollo y sintes: grabación, mezcla, sello y producción audiovisual.', seccion: '#servicios' },
       silla: { lugar: 'Silla LTGL Studio', titulo: 'Merch', bajada: 'La colección 26/27 y la línea LTGL Studio.', seccion: '#merch' },
       estanteria: { lugar: 'Estantería', titulo: 'Paquetes y equipos', bajada: 'Marshall, sintes y vinilos: formatos para grabar tu set y todo en alquiler.', seccion: '#formatos' },
-      guitarras: { lugar: 'Rincón de guitarras', titulo: 'LTGL', bajada: 'Multiinstrumentista, productor y DJ. Booking y formatos.', seccion: '#artista' },
+      guitarras: { lugar: 'Rincón de guitarras y bajos', titulo: 'LTGL', bajada: 'Multiinstrumentista, productor y DJ. Booking y formatos.', seccion: '#artista' },
       puerta: { lugar: 'Puerta', titulo: 'Ir al living', bajada: 'La recepción: donde arranca y termina cada sesión.', seccion: '#contacto' },
       recepcion: { lugar: 'Living · recepción', titulo: 'Contacto', bajada: 'Te recibimos en el sillón. Escribinos para reservar el estudio.', seccion: '#contacto' },
       barra: { lugar: 'La barra del after', titulo: 'Temporada', bajada: 'Después de cada sesión la charla sigue acá: fechas y ciclos 2026.', seccion: '#temporada' },

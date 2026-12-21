@@ -233,6 +233,7 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
 
   /* ---------- API ---------- */
   let lastBar = '';
+  const pinW = {};
   return {
     canvas,
     pins,
@@ -281,7 +282,7 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
       return w > section.clientWidth * 0.8 ? { x: 0, y: Math.min(h, section.clientHeight * 0.7) } : { x: w + 24, y: 0 };
     },
     barHeight() { return bar.offsetHeight; },
-    placePins(list) {
+    placePins(list, width = section.clientWidth) {
       // list: [{ id, x, y, show, on, hover }]
       list.forEach((p) => {
         const b = pins[p.id];
@@ -291,6 +292,10 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
         b.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
         b.classList.toggle('is-on', !!p.on);
         b.classList.toggle('is-hover', !!p.hover);
+        // el nombre se abre hacia el lado donde entra (se mide una sola vez, la primera vez que se muestra)
+        let lw = pinW[p.id];
+        if (!lw && (p.on || p.hover)) lw = pinW[p.id] = b.lastElementChild.offsetWidth;
+        b.classList.toggle('is-flip', !!lw && p.x + 24 + lw > width - 8);
       });
     },
     showLabel(text, x, y) {

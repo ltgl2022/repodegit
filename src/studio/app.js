@@ -474,7 +474,7 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
       }
       list.push({ id: z.id, x, y, show: ok, on: state.selected === z.id, hover: state.hover === z.id });
     }
-    ui.placePins(list);
+    ui.placePins(list, size.w);
   }
 
   function frame(now, dt) {
