@@ -10,6 +10,7 @@
 import { THREE, boxAt, box, rbox, cyl, plane, group, mergeStatic, std, glow, makeCanvas, canvasTex } from './kit.js';
 import * as T from './textures.js';
 import * as P from './props.js';
+import * as NB from './noisebox.js';
 
 const PI = Math.PI;
 export const H = 2.6; // altura de techo
@@ -55,6 +56,9 @@ function makeKit(logoImg) {
     vinyl: T.spinesTex(121, 'vinyl'),
     books: T.spinesTex(127, 'books'),
     checker: T.checkerTex(),
+    peg: T.pegCellTex(),
+    pebble: T.pebbleTex(),
+    plate: T.noisePlateTex(logoImg),
     rack: T.rackTex(false),
     rackLed: T.rackTex(true),
     sunburst: T.sunburstTex(),
@@ -101,6 +105,22 @@ function makeKit(logoImg) {
     silver: std(0xc4c8ce, 0.32, 0.75),
     vinyl: std(0x0a0a0b, 0.28),
     checker: std(0xffffff, 0.55, 0, { map: tex.checker }),
+    // noisebox «Mutación LTGL»: el PLA verde ácido se enciende un poco con la luz violeta
+    neonLime: std(0xcdf02a, 0.55, 0, { emissive: 0xc2f21c, emissiveIntensity: 0.45 }),
+    neonPeg: std(0xffffff, 0.55, 0, { map: tex.peg, emissive: 0xe8ffd0, emissiveMap: tex.peg, emissiveIntensity: 0.45 }),
+    neonSeam: std(0x6f7d12, 0.7),
+    bead: std(0x5c1f74, 0.45),
+    steelStrip: std(0xf2f5f9, 0.24, 0.72, { side: THREE.DoubleSide, envMapIntensity: 7 }),
+    pebble: std(0xffffff, 0.92, 0, { map: tex.pebble, bumpMap: tex.pebble, bumpScale: 2 }),
+    noisePlate: std(0xffffff, 0.78, 0, { map: tex.plate }),
+    plyEdge: std(0x6b4326, 0.8),
+    popsicle: std(0xdcae7c, 0.72),
+    dowel: std(0xc8915c, 0.7),
+    rubberGreen: std(0x22b48e, 0.6),
+    rubberPurple: std(0x6b3a8c, 0.6),
+    pedalCream: std(0xe8e0c8, 0.5),
+    knobTeal: std(0x1d3833, 0.45, 0.2),
+    lens: std(0x0b0d14, 0.06, 0.5),
     panel: std(0xece9e2, 0.45, 0.1),
     panelDark: std(0xb5b1a8, 0.6),
     frameWhite: std(0xf6f5f1, 0.45),
@@ -116,7 +136,7 @@ function makeKit(logoImg) {
     guitarBlack: phys(0x0b0b0d, 0.25, 0.9),
     maple: std(0xd8b27a, 0.5),
     fretboard: std(0x2a1710, 0.6),
-    chrome: std(0xdadde2, 0.15, 1),
+    chrome: std(0xe2e5ea, 0.18, 0.85, { envMapIntensity: 6 }),
     tortoise: std(0x4a1a0e, 0.35),
     string: std(0xd0d3d7, 0.3, 0.9),
     nylon: std(0x111214, 0.9),
@@ -181,6 +201,7 @@ function makeKit(logoImg) {
     spotWarm: glow(0xffd9a8, 1.4),
     led: glow(0x38ff6a, 2),
   };
+  tex.pebble.repeat.set(40, 40);
   return { m, glow: g, tex };
 }
 
@@ -370,18 +391,29 @@ export async function buildWorld({ base = '' } = {}) {
   const booth = group(zBooth, 0.39, 0, 1.55, PI / 2);
   booth.add(P.boothTable(K, 2.0, 0.7, 0.92));
   const top = 0.92;
-  const dA = P.deck(K, K.m.deckTop, K.m.screenDeckA); dA.g.position.set(0.47, top, -0.03); booth.add(dA.g);
-  const mx = P.mixer(K, K.m.mixTop); mx.position.set(0, top, -0.02); booth.add(mx);
-  const dB = P.deck(K, K.m.deckTop, K.m.screenDeckB); dB.g.position.set(-0.47, top, -0.03); booth.add(dB.g);
+  // como en la foto de Laureano: el XDJ derecho queda bajo el cuadro de guitarras y a su derecha
+  // van el pedal de delay, la noisebox (zona propia, más abajo) y la bola; adelante, la TR-8S
+  const dA = P.deck(K, K.m.deckTop, K.m.screenDeckA); dA.g.position.set(0.05, top, -0.03); booth.add(dA.g);
+  const mx = P.mixer(K, K.m.mixTop); mx.position.set(-0.27, top, -0.02); booth.add(mx);
+  const dB = P.deck(K, K.m.deckTop, K.m.screenDeckB); dB.g.position.set(-0.59, top, -0.03); booth.add(dB.g);
   anim.jogs.push(dA.jog, dB.jog);
-  const ys = P.smallSynth(K, 0xd9c440); ys.position.set(0.8, top, -0.1); ys.rotation.y = 0.1; booth.add(ys);
-  const cb = P.checkerBall(K); cb.position.set(0.88, top, 0.17); booth.add(cb);
-  const dm = P.drumMachine(K, K.m.drumTop); dm.position.set(-0.8, top, -0.04); booth.add(dm);
+  const dl = NB.delayPedal(K); dl.position.set(0.282, top, -0.2); booth.add(dl);
+  const dm = P.drumMachine(K, K.m.drumTop); dm.position.set(0.418, top, 0.012); booth.add(dm);
+  const cb = P.checkerBall(K); cb.position.set(0.755, top, -0.15); booth.add(cb);
+
+  // --- noisebox «Mutación LTGL», de Lihuel Cases ---
+  const zNoise = Z('noisebox', studio);
+  const nbBase = group(zNoise, 0.39, 0, 1.55, PI / 2);
+  const nb = NB.noisebox(K); nb.position.set(0.468, top, -0.215); nbBase.add(nb);
 
   // --- aro de luz y micrófono (Instagram y streaming) ---
   const zRing = Z('aro', studio);
-  const rl = P.ringLight(K); rl.position.set(0.13, 0.15, 1.56); rl.rotation.y = PI / 2; zRing.add(rl);
-  zRing.add(P.micBoom(K, [0.1, 0.92, 2.02], [0.3, 1.52, 2.0], [0.6, 1.47, 1.8]));
+  const rl = P.ringLight(K); rl.position.set(0.13, 0.15, 1.9); rl.rotation.y = PI / 2; zRing.add(rl);
+  zRing.add(P.micBoom(K, [0.1, 0.92, 1.5], [0.1, 1.44, 1.5], [0.36, 1.33, 1.33], { tail: [0.13, 1.86, 1.92], mic: false }));
+  // las otras dos cámaras: una 360 en un palito detrás del XDJ izquierdo y una webcam en la punta de la cabina
+  const c360 = NB.cam360(K, 0.6); c360.position.set(0.09, 0.92, 2.43); c360.rotation.y = PI / 2; zRing.add(c360);
+  const wc = NB.webcam(K); wc.position.set(0.6, 0.92, 2.47); zRing.add(wc);
+  wc.lookAt(1.0, 0.92, 1.75);
 
   // --- pared oeste: cuadros y tablero ---
   const wW = W.W.attach;
@@ -488,7 +520,7 @@ export async function buildWorld({ base = '' } = {}) {
   pl('ceil', 0xa52cff, 2.4, [1.8, 2.15, 1.6]);
   pl('shelf', 0x9b3dff, 1.1, [3.0, 1.35, 0.9], 3.2);
   pl('booth', 0xd23cff, 1.8, [0.95, 1.9, 0.7], 3.4);
-  pl('ring', 0xfff4ea, 0.7, [0.36, 1.57, 1.56], 2.4);
+  pl('ring', 0xfff4ea, 0.7, [0.36, 1.57, 1.9], 2.4);
   pl('lamp', 0xffb46a, 0.9, [3.3, 1.55, 1.98], 3);
   pl('screen', 0x9db4ff, 0.5, [1.85, 1.2, 0.5], 1.6);
   pl('doorS', 0xc04cff, 1.6, [0.6, 1.4, 2.9], 2.6);
@@ -518,8 +550,9 @@ export async function buildWorld({ base = '' } = {}) {
   /* ---------- zonas: dónde está cada una y cómo mirarla ---------- */
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const meta = {
-    cabina: { room: 'studio', anchor: V(0.42, 1.2, 1.95), focus: { t: V(0.4, 1.12, 1.55), az: 90, pol: 62, dist: 2.75 } },
-    aro: { room: 'studio', anchor: V(0.13, 1.98, 1.56), focus: { t: V(0.15, 1.62, 1.75), az: 104, pol: 80, dist: 2.05 } },
+    cabina: { room: 'studio', anchor: V(0.42, 1.2, 1.95), focus: { t: V(0.4, 1.12, 1.6), az: 90, pol: 62, dist: 2.75 } },
+    aro: { room: 'studio', anchor: V(0.13, 1.98, 1.9), focus: { t: V(0.22, 1.5, 1.98), az: 100, pol: 76, dist: 2.3 } },
+    noisebox: { room: 'studio', anchor: V(0.17, 1.38, 1.08), focus: { t: V(0.2, 1.02, 1.08), az: 82, pol: 52, dist: 0.82 } },
     pantalla: { room: 'studio', anchor: V(1.85, 1.66, 0.2), focus: { t: V(1.85, 1.22, 0.24), az: 0, pol: 82, dist: 1.3 } },
     escritorio: { room: 'studio', anchor: V(2.62, 0.98, 0.6), focus: { t: V(1.8, 0.92, 0.4), az: -10, pol: 60, dist: 2.45 } },
     silla: { room: 'studio', anchor: V(1.9, 1.42, 1.38), focus: { t: V(1.9, 0.85, 1.3), az: 10, pol: 66, dist: 1.95 } },
@@ -541,11 +574,11 @@ export async function buildWorld({ base = '' } = {}) {
   const modes = {
     violeta: {
       ceil: [0xa52cff, 2.4], shelf: [0x9b3dff, 1.1], booth: [0xd23cff, 1.8], key: [0xb466ff, 6.5], doorS: [0xc04cff, 1.6], doorL: [0xb04cff, 1.3],
-      hemi: [0x7a46d0, 0.22], lamp: [0xffb46a, 0.9], ceilGlow: 0xc9a6ff, led: 2.2,
+      hemi: [0x7a46d0, 0.22], lamp: [0xffb46a, 0.9], ceilGlow: 0xc9a6ff, led: 2.2, neon: 0.45,
     },
     calida: {
       ceil: [0xffb878, 3.0], shelf: [0xffa04a, 0.8], booth: [0xff9a50, 1.0], key: [0xffc08a, 9], doorS: [0xffb070, 1.2], doorL: [0xffb070, 1.0],
-      hemi: [0xb09070, 0.25], lamp: [0xffb46a, 1.6], ceilGlow: 0xffd2a0, led: 0.8,
+      hemi: [0xb09070, 0.25], lamp: [0xffb46a, 1.6], ceilGlow: 0xffd2a0, led: 0.8, neon: 0.12,
     },
   };
 

@@ -128,9 +128,21 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
     },
     aro() {
       const f = document.createDocumentFragment();
-      f.appendChild(el('p', 'rp-lead', 'El aro de luz y el celular registran cada sesión para redes. Seguinos en las dos cuentas.'));
+      f.appendChild(el('p', 'rp-lead', 'Cada sesión se filma con tres cámaras: <b>el celular en el aro de luz, una Insta360 X5 y una webcam</b>, ubicadas estratégicamente en el estudio, en el club o en cada sesión. Todo sale por las dos cuentas.'));
       const prof = el('div', 'rp-ig'); prof.appendChild(cloneFrom('#instagram .ig-profiles')); f.appendChild(prof);
       const grid = el('div', 'rp-igfeed'); grid.appendChild(cloneFrom('#instagram .ig-feed > a', 6)); f.appendChild(grid);
+      return f;
+    },
+    noisebox() {
+      const f = document.createDocumentFragment();
+      f.appendChild(el('p', 'rp-lead', '<b>Mutación LTGL</b> es mi noisebox. La hizo a mano <b>Lihuel Cases</b>, mi partner y sponsor: soy endorser de la marca.'));
+      const g = el('div', 'rp-thumbs rp-nb');
+      g.appendChild(cloneFrom('#noisebox .nb-media .zoom'));
+      f.appendChild(g);
+      f.appendChild(el('p', 'rp-lead', 'Resortes, flejes de acero, cadena, madera, goma y una placa con el logo de LTGL grabado, sobre una caja verde ácido. Lihuel Cases las hace a pedido en Buenos Aires: conocé sus modelos y encargá la tuya.'));
+      const act = cloneFrom('#noisebox .nb-copy .actions');
+      $$('[data-universe]', act).forEach((n) => n.remove());
+      f.appendChild(act);
       return f;
     },
     pantalla() {

@@ -321,10 +321,13 @@ if (uni && webgl) {
     const go = e.target.closest('[data-universe]');
     if (go) {
       e.preventDefault();
-      if (uniOpen) return;
-      uniReturn = go.closest('.uni-media') ? $('#universo-ltgl .btn-acid') : go;
-      if (location.hash !== '#universo') history.pushState({ ltglUniverse: 1 }, '', '#universo');
-      openUniverse();
+      const zone = go.dataset.universeZone; // por ejemplo «noisebox»: entra directo a ese lugar
+      if (!uniOpen) {
+        uniReturn = go.closest('.uni-media') ? $('#universo-ltgl .btn-acid') : go;
+        if (location.hash !== '#universo') history.pushState({ ltglUniverse: 1 }, '', '#universo');
+        openUniverse();
+      }
+      if (zone && uniApp) uniApp.then((api) => { if (api && api.visit) api.visit(zone); });
       return;
     }
     if (e.target.closest('[data-universe-exit]')) { e.preventDefault(); leaveUniverse(); }

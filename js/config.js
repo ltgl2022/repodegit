@@ -51,7 +51,8 @@ window.LTGL = {
     },
     zonas: {
       cabina: { lugar: 'Cabina DJ', titulo: 'Sesiones', bajada: 'Xone:43 y dos XDJ-1000 MK2: acá se graban las Streaming Sessions.', seccion: '#sesiones' },
-      aro: { lugar: 'Aro de luz', titulo: 'Instagram', bajada: 'Lo que se filma en la cabina sale por @ltgl___ y @ltgl.records.', seccion: '#instagram' },
+      aro: { lugar: 'Aro de luz', titulo: 'Instagram', bajada: 'Celular en el aro, Insta360 X5 y webcam: tres cámaras ubicadas estratégicamente en el estudio, el club o cada sesión.', seccion: '#instagram' },
+      noisebox: { lugar: 'Mi noisebox', titulo: 'Mutación LTGL', bajada: 'Hecha a mano por Lihuel Cases, mi partner y sponsor: soy endorser de la marca.', seccion: '#noisebox' },
       pantalla: { lugar: 'Pantalla', titulo: 'Escuchá', bajada: 'Spotify, SoundCloud y YouTube en un solo lugar.', seccion: '#escucha' },
       escritorio: { lugar: 'Escritorio', titulo: 'Servicios', bajada: 'KRK, Apollo y sintes: grabación, mezcla, sello y producción audiovisual.', seccion: '#servicios' },
       silla: { lugar: 'Silla LTGL Studio', titulo: 'Merch', bajada: 'La colección 26/27 y la línea LTGL Studio.', seccion: '#merch' },

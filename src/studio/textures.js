@@ -182,24 +182,30 @@ export function guitarPosterTex() {
 
 /* ---------- cuadro de mosaico oscuro (abstracto) ---------- */
 export function mosaicTex() {
-  const W = 260, H = 360;
+  // mosaico abstracto de cuadraditos de color (sin figura ni retrato), para que el cuadro no se vea negro
+  const W = 300, H = 416, S = 6;
   const [c, g] = makeCanvas(W, H);
   const r = rng(31);
-  g.fillStyle = '#121016'; g.fillRect(0, 0, W, H);
-  const s = 6;
-  for (let y = 0; y < H; y += s) {
-    for (let x = 0; x < W; x += s) {
-      const dx = (x - W * 0.52) / W, dy = (y - H * 0.42) / H;
-      const d = Math.sqrt(dx * dx * 2.4 + dy * dy * 1.3);
-      const v = Math.max(0, 1 - d * 1.9) * (0.65 + r() * 0.35);
-      const l = 18 + v * 150;
-      g.fillStyle = `rgb(${l * 0.95},${l * 0.88},${l * 1.05})`;
-      g.fillRect(x + 0.5, y + 0.5, s - 1, s - 1);
+  const pal = ['#e8dcc4', '#c9a27a', '#a45a2a', '#7a3b1f', '#d9762b', '#f2c14e', '#b8322a', '#5b2a4a', '#2f4d7a', '#5f8f6a', '#e7e2d9', '#3a2a22', '#9a8f86', '#d84f6a', '#f5f1e8'];
+  g.fillStyle = '#1b1512'; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += S) {
+    for (let x = 0; x < W; x += S) {
+      const col = pal[Math.floor(r() * pal.length)];
+      g.fillStyle = col;
+      g.fillRect(x + 0.4, y + 0.4, S - 0.8, S - 0.8);
+      // cada cuadradito con algo de detalle, como una foto chiquita
+      const t = r();
+      if (t < 0.35) { g.fillStyle = 'rgba(20,14,10,.45)'; g.fillRect(x + 1.5 + r() * 2, y + 1.5 + r() * 2, 1.5 + r() * 2, 1.5 + r() * 2); }
+      else if (t < 0.6) { g.fillStyle = 'rgba(255,250,240,.4)'; g.fillRect(x + 1, y + 1, S - 2, 1.4); }
+      else if (t < 0.75) { g.fillStyle = 'rgba(20,14,10,.5)'; g.beginPath(); g.arc(x + S / 2, y + S / 2, 1.6, 0, Math.PI * 2); g.fill(); }
     }
   }
-  g.fillStyle = '#d8d4cc'; g.font = `400 10px ${MONO}`; g.textAlign = 'center';
-  g.fillText('· · ·', W / 2, H - 14);
-  return canvasTex(c);
+  // grano parejo y un viñeteado suave en los bordes
+  const v = g.createRadialGradient(W / 2, H / 2, W * 0.35, W / 2, H / 2, W * 0.85);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.28)');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+  noise(g, W, H, 10, 37);
+  return canvasTex(c, { aniso: 8 });
 }
 
 /* ---------- cuadro geométrico del living ---------- */
@@ -585,4 +591,87 @@ export function foldsTex({ base = '#f3f0e9', dir = 'h', folds = 4, dark = 'rgba(
   g.globalAlpha = 1;
   noise(g, w, h, 6, 131);
   return canvasTex(c);
+}
+
+/* ======================= noisebox «Mutación LTGL» (Lihuel Cases) ======================= */
+
+/* una celda del tablero perforado: verde ácido con un agujero; se repite con las UV de cada cara */
+export function pegCellTex() {
+  const S = 64;
+  const [c, g] = makeCanvas(S, S);
+  g.fillStyle = '#cdf02a'; g.fillRect(0, 0, S, S);
+  const cx = S / 2, cy = S / 2, R = S * 0.215;
+  const grd = g.createRadialGradient(cx - R * 0.25, cy - R * 0.3, R * 0.1, cx, cy, R);
+  grd.addColorStop(0, '#0f1203'); grd.addColorStop(0.7, '#262c07'); grd.addColorStop(1, '#4f5a0c');
+  g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(250,255,190,.55)'; g.lineWidth = 1.6;
+  g.beginPath(); g.arc(cx, cy, R + 0.6, 0.25, Math.PI - 0.25); g.stroke();
+  g.strokeStyle = 'rgba(70,80,10,.5)'; g.lineWidth = 1.2;
+  g.beginPath(); g.arc(cx, cy, R + 0.6, Math.PI + 0.3, Math.PI * 2 - 0.3); g.stroke();
+  const t = canvasTex(c, { aniso: 8 });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* goma negra granulada de la tira larga */
+export function pebbleTex() {
+  const S = 128;
+  const [c, g] = makeCanvas(S, S);
+  const r = rng(77);
+  g.fillStyle = '#19191b'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 260; i++) {
+    const x = r() * S, y = r() * S, rad = 2.2 + r() * 1.4, l = 52 + r() * 34;
+    for (const [ox, oy] of [[0, 0], [S, 0], [-S, 0], [0, S], [0, -S]]) {
+      const grd = g.createRadialGradient(x + ox - rad * 0.3, y + oy - rad * 0.3, 0.3, x + ox, y + oy, rad);
+      grd.addColorStop(0, `rgb(${l + 26},${l + 26},${l + 28})`); grd.addColorStop(1, `rgb(${l * 0.55},${l * 0.55},${l * 0.57})`);
+      g.fillStyle = grd; g.beginPath(); g.arc(x + ox, y + oy, rad, 0, Math.PI * 2); g.fill();
+    }
+  }
+  const t = canvasTex(c, { aniso: 8 });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* placa de terciado con el isotipo de LTGL grabado en línea, como la de la noisebox */
+export function noisePlateTex(logoImg) {
+  const W = 512, H = 458;
+  const [c, g] = makeCanvas(W, H);
+  const r = rng(91);
+  const grd = g.createLinearGradient(0, 0, W, H);
+  grd.addColorStop(0, '#9a6337'); grd.addColorStop(0.5, '#8a552d'); grd.addColorStop(1, '#7a4825');
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 90; i++) {
+    const y0 = r() * H, amp = 1 + r() * 4, f = 0.006 + r() * 0.012, ph = r() * 6;
+    g.strokeStyle = `rgba(${r() < 0.5 ? '60,30,12' : '200,140,90'},${0.07 + r() * 0.1})`;
+    g.lineWidth = 0.6 + r() * 1.4;
+    g.beginPath();
+    for (let x = 0; x <= W; x += 8) g.lineTo(x, y0 + Math.sin(x * f + ph) * amp);
+    g.stroke();
+  }
+  if (logoImg) {
+    const h = H * 0.84, w = h * (logoImg.width / logoImg.height);
+    const x0 = (W - w) / 2, y0 = (H - h) / 2;
+    // contorno grabado: silueta engrosada menos la silueta original, en tono claro
+    const [lc, lg] = makeCanvas(W, H);
+    for (let a = 0; a < 20; a++) {
+      const ang = (a / 20) * Math.PI * 2;
+      lg.drawImage(logoImg, x0 + Math.cos(ang) * 4.5, y0 + Math.sin(ang) * 4.5, w, h);
+    }
+    lg.globalCompositeOperation = 'destination-out';
+    lg.drawImage(logoImg, x0, y0, w, h);
+    lg.globalCompositeOperation = 'source-in';
+    lg.fillStyle = '#ecc897'; lg.fillRect(0, 0, W, H);
+    // el interior apenas más claro que la madera
+    const [ic, ig] = makeCanvas(W, H);
+    ig.drawImage(logoImg, x0, y0, w, h);
+    ig.globalCompositeOperation = 'source-in';
+    ig.fillStyle = 'rgba(214,160,104,.28)'; ig.fillRect(0, 0, W, H);
+    g.drawImage(ic, 0, 0);
+    g.drawImage(lc, 0, 0);
+  }
+  // borde gastado abajo, como la de la foto
+  g.fillStyle = 'rgba(40,20,8,.35)'; g.fillRect(0, H - 6, W, 6);
+  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(230,200,160,.35)'; g.fillRect(r() * W, H - 6 + r() * 5, 2 + r() * 6, 1.2); }
+  noise(g, W, H, 9, 93);
+  return canvasTex(c, { aniso: 8 });
 }

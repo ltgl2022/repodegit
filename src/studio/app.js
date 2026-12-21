@@ -16,11 +16,11 @@ import { createUI } from './ui.js';
 
 const D2R = Math.PI / 180;
 const ZONES = [
-  { id: 'cabina' }, { id: 'aro' }, { id: 'pantalla' }, { id: 'escritorio' }, { id: 'silla' },
+  { id: 'cabina' }, { id: 'noisebox' }, { id: 'aro' }, { id: 'pantalla' }, { id: 'escritorio' }, { id: 'silla' },
   { id: 'estanteria' }, { id: 'guitarras' }, { id: 'puerta', door: true },
   { id: 'recepcion' }, { id: 'barra' }, { id: 'puertaLiving', door: true },
 ];
-const ORDER = ['cabina', 'aro', 'pantalla', 'escritorio', 'silla', 'estanteria', 'guitarras', 'recepcion', 'barra'];
+const ORDER = ['cabina', 'noisebox', 'aro', 'pantalla', 'escritorio', 'silla', 'estanteria', 'guitarras', 'recepcion', 'barra'];
 const OVERVIEW = {
   studio: { t: [1.8, 0.8, 1.45], az: -30, pol: 52, fit: [2.6, 2.3], azRange: 30, polMin: 34, polMax: 64 },
   living: { t: [0.3, 0.7, 5.45], az: 36, pol: 54, fit: [3.6, 2.9], azRange: 30, polMin: 36, polMax: 64 },
@@ -436,6 +436,9 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
     W.lights.hemi.color.lerp(tmpC.setHex(m.hemi[0]), k);
     W.lights.hemi.intensity += (m.hemi[1] - W.lights.hemi.intensity) * k;
     W.K.glow.ceilStudio.emissive.lerp(tmpC.setHex(m.ceilGlow), k);
+    const nm = W.K.m.neonLime;
+    nm.emissiveIntensity += (m.neon - nm.emissiveIntensity) * k;
+    W.K.m.neonPeg.emissiveIntensity = nm.emissiveIntensity;
     ledBase += (m.led - ledBase) * k;
   }
 
@@ -565,6 +568,7 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
   updateBar();
 
   let introTimer = 0;
+  let introStart = 0;
   function finishIntro() {
     state.mode = 'overview';
     state.room = 'studio';
@@ -584,11 +588,19 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
     finishIntro();
   } else {
     introTimer = setTimeout(() => { state.room = 'studio'; }, 1650);
-    setTimeout(() => goTo(overviewPose('studio'), 3.6, () => { clearTimeout(introTimer); finishIntro(); }), 500);
+    introStart = setTimeout(() => goTo(overviewPose('studio'), 3.6, () => { clearTimeout(introTimer); finishIntro(); }), 500);
   }
 
   const api = {
     enter, back, select, switchRoom,
+    // entrar directo a una zona (por ejemplo desde «Mirala en el universo 3D» de la web)
+    visit(id) {
+      const z = zoneAt(id);
+      if (!z || z.door) return;
+      if (state.mode === 'intro') { clearTimeout(introStart); clearTimeout(introTimer); tween = null; finishIntro(); }
+      state.lastInput = performance.now();
+      enter(id);
+    },
     setView(o) { Object.assign(view, o); Object.assign(goal, o); if (o.t) { view.t = o.t.clone(); goal.t = o.t.clone(); } },
     setWarm(on) { state.warm = !!on; ui.setLight(state.warm); },
     state, view, camera, W, renderer, pick,

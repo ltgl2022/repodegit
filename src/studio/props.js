@@ -260,16 +260,24 @@ export function ringLight(K) {
   return g;
 }
 
-export function micBoom(K, base, elbow, tip) {
+export function micBoom(K, base, elbow, tip, { tail = null, mic = true } = {}) {
   const g = group();
   cyl(g, K.m.blackSoft, 0.025, 0.03, 0.05, base[0], base[1], base[2], 12);
   rod(g, K.m.blackSoft, [base[0], base[1] + 0.05, base[2]], elbow, 0.008);
   rod(g, K.m.blackSoft, elbow, tip, 0.007);
+  if (tail) {
+    // brazo hacia atrás con el contrapeso en la punta
+    rod(g, K.m.blackSoft, elbow, tail, 0.007);
+    cyl(g, K.m.blackSoft, 0.016, 0.016, 0.04, tail[0], tail[1] - 0.02, tail[2], 12);
+    sph(g, K.m.blackSoft, 0.012, elbow[0], elbow[1], elbow[2], 12, 8);
+  }
   const d = new THREE.Vector3(...tip).sub(new THREE.Vector3(...elbow)).normalize();
-  const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.13, 16), K.m.blackGloss);
-  mic.position.set(tip[0] + d.x * 0.06, tip[1] + d.y * 0.06, tip[2] + d.z * 0.06);
-  mic.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
-  g.add(mic);
+  // con micrófono, o solo la tapa de la punta (como está hoy en el estudio)
+  const head = mic ? new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.13, 16), K.m.blackGloss) : new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.035, 14), K.m.blackGloss);
+  const off = mic ? 0.06 : 0.015;
+  head.position.set(tip[0] + d.x * off, tip[1] + d.y * off, tip[2] + d.z * off);
+  head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
+  g.add(head);
   return g;
 }
 
