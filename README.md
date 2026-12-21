@@ -13,6 +13,7 @@ Se publica con GitHub Pages desde `main`; el dominio `ltglrecords.com` (archivo 
 - **Escuchá**: Spotify (artista y playlist), SoundCloud (perfil y KURA) y YouTube (últimas subidas del canal).
 - **Sesiones**: grilla de videos con filtros por género y ciclo. El reproductor queda abajo y sigue sonando mientras se navega.
 - Galerías arrastrables con visor de fotos, merch en un carrusel 3D, tarjetas con relieve al pasar el mouse.
+- **Merch y tienda online** (sección 09): los mockups finales en un carrusel 3D junto a fotos de gente usando el merch, y la tienda: cada prenda con su botón «Comprar». El botón abre un cuadro con el pago por Mercado Pago (se abre en otra pestaña) y, después, los accesos para mandar el comprobante y coordinar la entrega por WhatsApp, mail o Instagram; el mensaje ya lleva la prenda y el talle. En el Universo 3D, la silla muestra todos los mockups y tiene «Comprar merch».
 - **Instagram**: las dos cuentas (@ltgl___ y @ltgl.records) y un feed en vivo opcional.
 - Formulario (Formspree), envío por WhatsApp y mapa del estudio.
 - Si el navegador no tiene WebGL se muestra el video original del logo (`assets/intro-ltgl.mp4`). Con "reducir movimiento" activado, nada se anima solo.
@@ -24,6 +25,7 @@ Casi todo lo que cambia seguido está en **`js/config.js`**:
 - `videos`: id de YouTube, título, categorías (`house`, `breaks`, `techno`, `dnb`, `lrs`, `sesiones`, `streams`, `destacados`, `world`, `hiphop`) y BPM aproximado. Los primeros 8 son los que se ven antes de "Ver todos".
 - `embeds`: links de Spotify, SoundCloud y YouTube.
 - `links` y `formspree`.
+- `tienda`: para cada prenda, `mp` (el link de pago de Mercado Pago: en la app, Cobrar › Link de pago, con el nombre y el precio), `precio` (opcional, se muestra en la tarjeta) y `talles` (opcional, por ejemplo `['S', 'M', 'L', 'XL']`). Mientras una prenda no tenga link, su botón ofrece consultarla por mensaje. Si cambia el precio, se crea un link nuevo en Mercado Pago y se pega acá.
 - `estudio3d`: los textos del Universo LTGL (nombre de cada lugar, título, frase y a qué sección lleva «Ver sección completa»). El contenido de cada panel sale de las secciones de la web, así que se actualiza solo.
 
 Los textos están en `index.html`, los estilos en `css/site.css` y las interacciones en `js/main.js`.

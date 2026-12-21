@@ -15,6 +15,23 @@ window.LTGL = {
     maps: 'https://maps.app.goo.gl/fUDKB1h7j7ADDGUd9',
   },
 
+  /*
+   * Tienda de merch (sección 09). Para cada prenda:
+   *  · mp: el link de pago de Mercado Pago (en la app: Cobrar › Link de pago, con el nombre y el precio).
+   *        Mientras esté vacío, el botón «Comprar» ofrece consultarla por WhatsApp, mail o Instagram.
+   *  · precio: opcional, por ejemplo '$35.000'. Si lo dejás vacío, el precio se ve recién en Mercado Pago.
+   *  · talles: opcional, por ejemplo ['S', 'M', 'L', 'XL']. Si está vacío, el talle se acuerda por mensaje.
+   */
+  tienda: {
+    'remera-over-summer': { mp: '', precio: '', talles: [] },
+    'remera-over-wash-summer': { mp: '', precio: '', talles: [] },
+    'musculosa-over-summer': { mp: '', precio: '', talles: [] },
+    'buzo-over-clasico': { mp: '', precio: '', talles: [] },
+    'remera-over-clasica': { mp: '', precio: '', talles: [] },
+    'gorra-clasica-negra': { mp: '', precio: '', talles: [] },
+    'gorra-clasica-gris': { mp: '', precio: '', talles: [] },
+  },
+
   // Formspree: el mismo formulario que ya usaba la web
   formspree: 'https://formspree.io/f/mdobbwnl',
 

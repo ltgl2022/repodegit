@@ -190,6 +190,7 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
         g.appendChild(b);
       });
       f.appendChild(g);
+      f.appendChild(el('p', 'rp-cta', '<a class="btn btn-acid btn-sm" href="#tienda" data-act="section">Comprar merch</a>'));
       return f;
     },
     estanteria() {

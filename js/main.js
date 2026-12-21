@@ -515,6 +515,83 @@ if (stage && ring) {
   layout();
 }
 
+/* ---------- tienda de merch: pago con Mercado Pago y entrega por mensaje ---------- */
+const buy = $('#compra');
+if (buy && typeof buy.showModal === 'function') {
+  const shopCfg = C.tienda || {};
+  const L = C.links || {};
+  let cur = null;
+  let opener = null;
+  // el mensaje lleva la prenda y el talle, así el comprobante llega con todo lo necesario
+  const refresh = () => {
+    if (!cur) return;
+    const size = $('input[name="talle"]:checked', buy);
+    const t = size ? ` (talle ${size.value})` : '';
+    const text = cur.mp
+      ? `Hola LTGL Records! Compré por Mercado Pago: ${cur.name}${t}. Te paso el comprobante${cur.sizes && !size ? ' y el talle' : ''} para coordinar la entrega.`
+      : `Hola LTGL Records! Quiero comprar: ${cur.name}${t}. ¿Me pasás precio, talles y entrega?`;
+    const wa = $('.buy-wa', buy);
+    if (L.whatsapp) wa.href = `${L.whatsapp}?text=${encodeURIComponent(text)}`;
+    wa.hidden = !L.whatsapp;
+    const mail = $('.buy-mail', buy);
+    const subject = `${cur.mp ? 'Compra' : 'Consulta'} de merch: ${cur.name}${t}`;
+    if (L.email) mail.href = `mailto:${L.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    mail.hidden = !L.email;
+  };
+  const openBuy = (p, from) => {
+    const cfg = shopCfg[p.dataset.prod] || {};
+    const sizes = Array.isArray(cfg.talles) ? cfg.talles.filter(Boolean).map(String) : [];
+    cur = { name: $('.shop-name', p).textContent.trim(), mp: String(cfg.mp || '').trim(), sizes: sizes.length > 0 };
+    opener = from;
+    buy.classList.remove('is-paid');
+    $('.buy-img', buy).src = $('.shop-img img', p).getAttribute('src');
+    $('.buy-line', buy).textContent = $('.shop-line', p).textContent;
+    $('.buy-name', buy).textContent = cur.name;
+    const pr = $('.buy-price', buy);
+    pr.textContent = cfg.precio || '';
+    pr.hidden = !cfg.precio;
+    const list = $('.buy-size-list', buy);
+    list.textContent = '';
+    sizes.forEach((s) => {
+      const lab = document.createElement('label');
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'talle'; inp.value = s;
+      const sp = document.createElement('span');
+      sp.textContent = s;
+      lab.append(inp, sp);
+      list.appendChild(lab);
+    });
+    $('.buy-sizes', buy).hidden = !sizes.length;
+    $('.buy-step-pay', buy).hidden = !cur.mp;
+    if (cur.mp) $('.buy-mp', buy).href = cur.mp;
+    $('.buy-after', buy).innerHTML = cur.mp
+      ? '<b>2</b>Mandanos el comprobante y coordinamos la entrega:'
+      : 'Esta prenda todavía no tiene link de pago. Escribinos y te pasamos precio, talles y entrega:';
+    refresh();
+    document.documentElement.classList.add('buy-open');
+    buy.showModal();
+  };
+  $$('.shop-item[data-prod]').forEach((p) => {
+    const cfg = shopCfg[p.dataset.prod] || {};
+    const pr = $('.shop-price', p);
+    if (cfg.precio && pr) { pr.textContent = cfg.precio; pr.hidden = false; }
+    const b = $('.shop-buy', p);
+    if (b) b.addEventListener('click', (e) => { e.preventDefault(); openBuy(p, b); });
+  });
+  buy.addEventListener('change', refresh);
+  $('.buy-mp', buy).addEventListener('click', () => buy.classList.add('is-paid'));
+  // tocar afuera del cuadro lo cierra
+  buy.addEventListener('click', (e) => {
+    if (e.target !== buy) return;
+    const r = buy.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) buy.close();
+  });
+  buy.addEventListener('close', () => {
+    document.documentElement.classList.remove('buy-open');
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+  });
+}
+
 /* ---------- paquetes → WhatsApp ---------- */
 $$('.pack').forEach((p) => {
   p.addEventListener('click', () => {
