@@ -212,7 +212,7 @@ export async function initLogo3D({ canvas, svgUrl, bpm = 128, reducedMotion = fa
   // Bucle
   let raf = 0;
   function requestRender() {
-    if (state.running || !state.visible) return;
+    if (state.running || !state.visible || state.hold) return;
     state.running = true;
     state.last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -272,7 +272,7 @@ export async function initLogo3D({ canvas, svgUrl, bpm = 128, reducedMotion = fa
     composer.render(dt);
 
     const busy = !reducedMotion || state.dragging || Math.abs(state.vYaw) > 0.01 || state.glitch > 0.01 || state.intro < 1 || Math.abs(state.px - state.tx) > 0.001;
-    if (state.visible && busy) {
+    if (state.visible && !state.hold && busy) {
       raf = requestAnimationFrame(frame);
     } else {
       state.running = false;
@@ -305,6 +305,8 @@ export async function initLogo3D({ canvas, svgUrl, bpm = 128, reducedMotion = fa
   return {
     setBpm(v) { state.bpm = Math.max(60, Math.min(200, Number(v) || 128)); requestRender(); },
     setPulse(on) { state.pulse = !!on; requestRender(); },
+    // pausa el logo mientras algo lo tapa (por ejemplo, el universo 3D a pantalla completa)
+    setHold(on) { state.hold = !!on; if (!state.hold) requestRender(); },
     drop,
     nudge(dx = 0.6) { state.vYaw += dx * 4; requestRender(); },
     debug() {

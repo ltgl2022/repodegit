@@ -127,6 +127,12 @@ $('#player-close').addEventListener('click', () => {
   player.hidden = true;
   $$('.vcard').forEach((c) => c.classList.remove('is-playing'));
 });
+document.addEventListener('ltgl:play', (e) => {
+  const v = (C.videos || []).find((x) => x.id === (e.detail && e.detail.id));
+  if (!v) return;
+  e.preventDefault();
+  playVideo(v);
+});
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -209,10 +215,11 @@ $('#bpm-play').addEventListener('click', () => {
 
 // pulso visual sincronizado con el BPM (halo y punto del tempo)
 let heroVisible = true;
+let uniOpen = false; // universo 3D abierto (tapa la portada)
 new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; if (heroVisible) requestAnimationFrame(pulse); }).observe(hero);
 const t0 = performance.now();
 function pulse(now) {
-  if (!heroVisible || document.hidden) return;
+  if (!heroVisible || document.hidden || uniOpen) return;
   const beat = 60 / bpm;
   const phase = (((now - t0) / 1000) % beat) / beat;
   hero.style.setProperty('--pulse', reduced ? '0.4' : Math.exp(-phase * 7).toFixed(3));
@@ -232,13 +239,106 @@ function showVideoFallback() {
   v.hidden = false;
   if (!reduced) { v.preload = 'auto'; v.play().catch(() => {}); }
 }
-if (hasWebGL()) {
+function loadLogo() {
   import('./logo3d.js')
     .then((m) => m.initLogo3D({ canvas: $('#logo3d'), svgUrl: 'assets/brand/isotipo.svg', bpm, reducedMotion: reduced }))
-    .then((ctrl) => { logo = ctrl; logo.setBpm(bpm); if (location.search.includes('debug')) window.__ltglLogo = ctrl; })
+    .then((ctrl) => { logo = ctrl; logo.setBpm(bpm); if (uniOpen && logo.setHold) logo.setHold(true); if (location.search.includes('debug')) window.__ltglLogo = ctrl; })
     .catch((err) => { console.warn('Logo 3D no disponible:', err); showVideoFallback(); });
+}
+const webgl = hasWebGL();
+// quien entra directo al universo (ltglrecords.com/#universo) arma el logo recién al volver a la web
+let logoPending = false;
+if (!webgl) showVideoFallback();
+else if (location.hash === '#universo' && $('#universo')) logoPending = true;
+else loadLogo();
+
+/* ---------- Universo LTGL: el estudio en 3D, opcional y a pantalla completa ---------- */
+const uni = $('#universo');
+// todo lo de la web queda inerte mientras el universo está abierto (menos el reproductor y el visor de fotos)
+const uniShell = [...document.body.children].filter((n) => !['universo', 'player', 'lightbox'].includes(n.id) && n.tagName !== 'SCRIPT');
+let uniApp = null;
+let uniReturn = null;
+let uniTimer = 0;
+function openUniverse() {
+  if (uniOpen) return;
+  uniOpen = true;
+  clearTimeout(uniTimer);
+  if (!menu.hidden) setMenu(false);
+  uni.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => uni.classList.add('is-open')));
+  document.documentElement.classList.add('in-universe');
+  uniShell.forEach((n) => { n.inert = true; });
+  if (logo && logo.setHold) logo.setHold(true);
+  uni.focus({ preventScroll: true });
+  if (!uniApp) {
+    // el estudio se descarga y se arma recién la primera vez que alguien entra (si falla, se reintenta la próxima)
+    uni.classList.remove('is-failed');
+    uniApp = import('./studio3d.js')
+      .then((m) => m.initStudio({ section: $('.room', uni), config: C, reducedMotion: reduced, debug: location.search.includes('debug'), immersive: true, onExit: leaveUniverse }))
+      .catch((err) => { console.warn('Universo 3D no disponible:', err); uni.classList.add('is-failed'); uniApp = null; });
+  }
+}
+function closeUniverse(restoreFocus = true) {
+  if (!uniOpen) return;
+  uniOpen = false;
+  uni.classList.remove('is-open');
+  document.documentElement.classList.remove('in-universe');
+  uniShell.forEach((n) => { n.inert = false; });
+  if (logo && logo.setHold) logo.setHold(false);
+  if (logoPending) { logoPending = false; loadLogo(); }
+  requestAnimationFrame(pulse);
+  uniTimer = setTimeout(() => { if (!uniOpen) uni.hidden = true; }, reduced ? 0 : 360);
+  const r = uniReturn;
+  uniReturn = null;
+  if (restoreFocus && r && r.isConnected) r.focus({ preventScroll: true });
+}
+// salir: con una sección (desde un panel) baja hasta ella; sin sección vuelve adonde estaba
+function leaveUniverse(sel) {
+  if (!uniOpen) return;
+  if (sel) {
+    history.replaceState(null, '', sel);
+    closeUniverse(false);
+    const t = document.querySelector(sel);
+    if (t) t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  } else if (history.state && history.state.ltglUniverse) {
+    history.back(); // lo cierra el popstate, así el botón «atrás» queda limpio
+  } else {
+    history.replaceState(null, '', location.pathname + location.search);
+    closeUniverse();
+  }
+}
+// el hash manda: #universo abre; atrás, adelante o un enlace interno desde adentro, cierran
+function syncUniverse() {
+  if (location.hash === '#universo') { openUniverse(); return; }
+  if (!uniOpen) return;
+  let t = null;
+  try { t = location.hash.length > 1 ? document.querySelector(location.hash) : null; } catch (e) { t = null; }
+  closeUniverse(!t);
+  if (t) t.scrollIntoView({ block: 'start' });
+}
+if (uni && webgl) {
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-universe]');
+    if (go) {
+      e.preventDefault();
+      const zone = go.dataset.universeZone; // por ejemplo «noisebox»: entra directo a ese lugar
+      if (!uniOpen) {
+        uniReturn = go.closest('.uni-media') ? $('#universo-ltgl .btn-acid') : go;
+        if (location.hash !== '#universo') history.pushState({ ltglUniverse: 1 }, '', '#universo');
+        openUniverse();
+      }
+      if (zone && uniApp) uniApp.then((api) => { if (api && api.visit) api.visit(zone); });
+      return;
+    }
+    if (e.target.closest('[data-universe-exit]')) { e.preventDefault(); leaveUniverse(); }
+  });
+  window.addEventListener('popstate', syncUniverse);
+  window.addEventListener('hashchange', syncUniverse);
+  if (location.hash === '#universo') openUniverse();
 } else {
-  showVideoFallback();
+  // sin WebGL la web queda exactamente como siempre
+  $$('[data-universe-ui]').forEach((n) => n.remove());
+  if (uni) uni.remove();
 }
 
 /* ---------- escuchá: pestañas y reproductores ---------- */
@@ -325,9 +425,9 @@ $('#lb-next').addEventListener('click', () => lbShow(lbIdx + 1));
 lb.addEventListener('click', (e) => { if (e.target === lb) lbClose(); });
 document.addEventListener('keydown', (e) => {
   if (lb.hidden) return;
-  if (e.key === 'Escape') lbClose();
-  if (e.key === 'ArrowLeft') lbShow(lbIdx - 1);
-  if (e.key === 'ArrowRight') lbShow(lbIdx + 1);
+  if (e.key === 'Escape') { e.preventDefault(); lbClose(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); lbShow(lbIdx - 1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); lbShow(lbIdx + 1); }
   if (e.key === 'Tab') { // mantener el foco adentro
     const f = $$('button:not([hidden])', lb);
     const first = f[0], last = f[f.length - 1];

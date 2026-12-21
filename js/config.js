@@ -40,6 +40,32 @@ window.LTGL = {
   },
 
   /*
+   * Universo LTGL: recorrido 3D opcional del estudio. Cada lugar de la maqueta lleva a una parte
+   * de la web: lugar = dónde estás, titulo = qué encontrás, bajada = la frase de abajo,
+   * seccion = adónde lleva «Ver sección completa».
+   */
+  estudio3d: {
+    salas: {
+      studio: { lugar: 'LTGL Records · Parque Chacabuco', titulo: 'El estudio', bajada: 'Así es el estudio de verdad. Tocá un objeto o usá las flechas para recorrerlo.' },
+      living: { lugar: 'LTGL Records · Recepción', titulo: 'El living', bajada: 'Acá te recibimos antes y después de cada sesión. La puerta violeta lleva al estudio.' },
+    },
+    zonas: {
+      cabina: { lugar: 'Cabina DJ', titulo: 'Sesiones', bajada: 'Xone:43 y dos XDJ-1000 MK2: acá se graban las Streaming Sessions.', seccion: '#sesiones' },
+      aro: { lugar: 'Aro de luz', titulo: 'Instagram', bajada: 'Celular en el aro, Insta360 X5 y webcam: tres cámaras ubicadas estratégicamente en el estudio, el club o cada sesión.', seccion: '#instagram' },
+      noisebox: { lugar: 'Noisebox', titulo: 'Mutación LTGL', bajada: 'LTGL es endorser de Lihuel Cases y usa sus productos en sus producciones y en vivo.', seccion: '#noisebox' },
+      pantalla: { lugar: 'Pantalla', titulo: 'Escuchá', bajada: 'Spotify, SoundCloud y YouTube en un solo lugar.', seccion: '#escucha' },
+      escritorio: { lugar: 'Escritorio', titulo: 'Servicios', bajada: 'KRK, Apollo y sintes: grabación, mezcla, sello y producción audiovisual.', seccion: '#servicios' },
+      silla: { lugar: 'Silla LTGL Studio', titulo: 'Merch', bajada: 'La colección 26/27 y la línea LTGL Studio.', seccion: '#merch' },
+      estanteria: { lugar: 'Estantería', titulo: 'Paquetes y equipos', bajada: 'Marshall, sintes y vinilos: formatos para grabar tu set y todo en alquiler.', seccion: '#formatos' },
+      guitarras: { lugar: 'Rincón de guitarras y bajos', titulo: 'LTGL', bajada: 'Multiinstrumentista, productor y DJ. Booking y formatos.', seccion: '#artista' },
+      puerta: { lugar: 'Puerta', titulo: 'Ir al living', bajada: 'La recepción: donde arranca y termina cada sesión.', seccion: '#contacto' },
+      recepcion: { lugar: 'Living · recepción', titulo: 'Contacto', bajada: 'Te recibimos en el sillón. Escribinos para reservar el estudio.', seccion: '#contacto' },
+      barra: { lugar: 'La barra del after', titulo: 'Temporada', bajada: 'Después de cada sesión la charla sigue acá: fechas y ciclos 2026.', seccion: '#temporada' },
+      puertaLiving: { lugar: 'Puerta del estudio', titulo: 'Entrar al estudio', bajada: 'Pasá: la cabina, el escritorio y las guitarras.', seccion: '#sesiones' },
+    },
+  },
+
+  /*
    * Videos de YouTube. cat: house | breaks | techno | dnb | world | sesiones | lrs | streams | destacados
    * bpm: tempo aproximado, lo usa el selector de BPM de la portada.
    */

@@ -6,6 +6,8 @@ Se publica con GitHub Pages desde `main`; el dominio `ltglrecords.com` (archivo 
 
 ## Qué hay en la página
 
+- **Universo LTGL**: una experiencia opcional para recorrer en 3D el estudio real de Francisco Bilbao 1397 y el living de recepción, armados a partir de las fotos de Google Maps. La web sigue igual; se entra desde la sección «Entrá al estudio» (después de Quiénes somos), desde «Universo 3D» en el menú o con el enlace directo `ltglrecords.com/#universo`. Se abre a pantalla completa y cada objeto lleva a una parte de la web (cabina → sesiones, pantalla → escuchá, escritorio → servicios, estantería → paquetes y equipos, guitarras y bajos → el artista, silla → merch, aro de luz → Instagram, sillón → contacto, barra → temporada). Se recorre arrastrando, con las flechas y Enter, o con los marcadores; las paredes se cortan solas según desde dónde se mira, y hay luz violeta o cálida. En la cabina, a la derecha del XDJ, está la noisebox «Mutación LTGL» (réplica a escala de la real, `src/studio/noisebox.js`), con su panel y el crédito a Lihuel Cases; en el aro de luz, las tres cámaras (celular, Insta360 X5 y webcam). Se sale con «Salir», con Esc o con el botón «atrás» del navegador, y se vuelve al mismo lugar de la web; «Ver sección completa» sale y baja a esa sección. El 3D se descarga recién cuando alguien entra. Sin WebGL, la sección y el enlace del menú no aparecen.
+- **Mutación LTGL** (Partner / Sponsor · Lihuel Cases): sección después de El artista con fotos de la noisebox, el subtítulo «Micrófono de luz y micrófono de campos electromagnéticos», el crédito a Lihuel Cases (LTGL es endorser de la marca), enlaces a lihuelcases.com y a su Instagram de noiseboxes, y «Mirala en el universo 3D», que abre el 3D directo en la noisebox (`data-universe-zone`).
 - **Logo 3D interactivo** en la portada: el isotipo extruido en metal, con glitch RGB como el video original. Se arrastra para girarlo, al tocarlo hace un "drop" y late al tempo elegido.
 - **Selector de BPM** (70→180): muestra el género y reproduce un set de ese tempo.
 - **Escuchá**: Spotify (artista y playlist), SoundCloud (perfil y KURA) y YouTube (últimas subidas del canal).
@@ -22,6 +24,7 @@ Casi todo lo que cambia seguido está en **`js/config.js`**:
 - `videos`: id de YouTube, título, categorías (`house`, `breaks`, `techno`, `dnb`, `lrs`, `sesiones`, `streams`, `destacados`, `world`, `hiphop`) y BPM aproximado. Los primeros 8 son los que se ven antes de "Ver todos".
 - `embeds`: links de Spotify, SoundCloud y YouTube.
 - `links` y `formspree`.
+- `estudio3d`: los textos del Universo LTGL (nombre de cada lugar, título, frase y a qué sección lleva «Ver sección completa»). El contenido de cada panel sale de las secciones de la web, así que se actualiza solo.
 
 Los textos están en `index.html`, los estilos en `css/site.css` y las interacciones en `js/main.js`.
 
@@ -38,13 +41,17 @@ Mientras estén vacías, la sección muestra fotos de la temporada que llevan a 
 - `assets/img/`: fotos del Dossier y el Press Kit 2027 en WebP.
 - `assets/brand/`: isotipo (SVG, también la base del logo 3D), logotipo, logo circular, logo 3D, estampas, favicon e imagen para compartir.
 
-## Logo 3D
+## Logo 3D y recorrido 3D
 
-El código está en `src/logo3d.js` (three.js) y se compila a `js/logo3d.js`:
+El código está en `src/` (three.js) y se compila a `js/`:
+
+- `src/logo3d.js` → `js/logo3d.js` (logo de la portada clásica).
+- `src/studio3d.js` → `js/studio3d.js` (recorrido del estudio). Adentro de `src/studio/`: `world.js` arma la maqueta con las medidas, `props.js` los muebles y equipos, `textures.js` las texturas dibujadas (alfombra, piso, pantallas, afiches), `app.js` la cámara y la navegación, y `ui.js` la barra, los marcadores y los paneles.
+- three.js queda en un archivo compartido en `js/chunks/`.
 
 ```bash
 npm install
 npm run build
 ```
 
-Solo hace falta si se modifica `src/logo3d.js`.
+Solo hace falta si se modifica algo en `src/`. Para ver el recorrido con herramientas de prueba, abrir `index.html?debug#universo` (queda `window.__studio` en la consola). La imagen de la sección (`assets/img/universo-estudio.webp` y `-sm.webp`) es un render del mismo modelo 3D.
