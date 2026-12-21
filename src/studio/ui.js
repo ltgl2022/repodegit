@@ -28,7 +28,7 @@ function el(tag, cls, html) {
   return e;
 }
 
-export function createUI(section, { zones, order, texts, links, videos, embeds, onAction }) {
+export function createUI(section, { zones, order, texts, links, videos, embeds, onAction, immersive = false }) {
   section.classList.add('is-loading');
   section.innerHTML = `
     <canvas class="room-canvas" aria-hidden="true"></canvas>
@@ -36,7 +36,7 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
     <div class="room-label" aria-hidden="true"></div>
     <div class="room-hud">
       <button class="room-chip" type="button" data-act="light" aria-pressed="false">Luz cálida</button>
-      <button class="room-chip" type="button" data-act="index">Toda la web ↓</button>
+      ${immersive ? '' : '<button class="room-chip" type="button" data-act="index">Toda la web ↓</button>'}
     </div>
     <div class="room-bar">
       <p class="room-eyebrow"></p>
@@ -57,7 +57,7 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
       <div class="room-pbody"></div>
       <footer class="room-pfoot">
         <button class="room-arrow" type="button" data-act="prev" aria-label="Lugar anterior">◀</button>
-        <a class="btn btn-line btn-sm room-more" href="#inicio" data-act="section">Ver sección completa ↓</a>
+        <a class="btn btn-line btn-sm room-more" href="#inicio" data-act="section">${immersive ? 'Ver sección completa' : 'Ver sección completa ↓'}</a>
         <button class="room-arrow" type="button" data-act="next" aria-label="Lugar siguiente">▶</button>
       </footer>
     </aside>
@@ -76,9 +76,9 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
   const body = $('.room-pbody', panel);
   const loader = $('.room-loader', section);
   const coarse = window.matchMedia('(pointer: coarse)').matches;
-  $('.room-hint', bar).textContent = coarse
-    ? 'Deslizá de costado para girar · tocá un objeto'
-    : 'Arrastrá para girar · ← → para elegir · Enter para entrar';
+  $('.room-hint', bar).textContent = immersive
+    ? (coarse ? 'Deslizá para girar · pellizcá para acercar · tocá un objeto' : 'Arrastrá para girar · ← → para elegir · Enter para entrar · Esc para salir')
+    : (coarse ? 'Deslizá de costado para girar · tocá un objeto' : 'Arrastrá para girar · ← → para elegir · Enter para entrar');
 
   /* ---------- marcadores ---------- */
   const pins = {};
@@ -112,11 +112,17 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
         b.type = 'button';
         b.innerHTML = `<img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span>${esc(v.t)}</span>`;
         b.setAttribute('aria-label', `Reproducir: ${v.t}`);
-        b.addEventListener('click', () => { const c = document.querySelector(`.vcard[data-id="${CSS.escape(v.id)}"]`); if (c) c.click(); });
+        b.addEventListener('click', () => {
+          // la web escucha este aviso y abre su reproductor; si no lo hace, se usa la tarjeta de la grilla
+          const ev = new CustomEvent('ltgl:play', { detail: { id: v.id }, cancelable: true });
+          if (!document.dispatchEvent(ev)) return;
+          const c = document.querySelector(`.vcard[data-id="${CSS.escape(v.id)}"]`);
+          if (c) c.click();
+        });
         box.appendChild(b);
       });
       const f = document.createDocumentFragment();
-      f.appendChild(el('p', 'rp-lead', 'Cada mes la cabina se vuelve un set en vivo: <b>Streaming Sessions</b>, LTGL Sessions y Live Raw Sessions. Tocá un video: sigue sonando abajo mientras recorrés el estudio.'));
+      f.appendChild(el('p', 'rp-lead', 'Cada mes la cabina se vuelve un set en vivo: <b>Streaming Sessions</b>, LTGL Sessions y Live Raw Sessions. Tocá un video: sigue sonando mientras recorrés el estudio, y también cuando volvés a la web.'));
       f.appendChild(box);
       return f;
     },
@@ -261,7 +267,8 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
       more.setAttribute('href', t.seccion || '#inicio');
       fillPanel(id);
       panel.hidden = false;
-      requestAnimationFrame(() => panel.classList.add('is-open'));
+      void panel.offsetWidth; // que la entrada se anime después de mostrarlo
+      panel.classList.add('is-open');
       if (focus) $('.room-ptitle', panel).focus({ preventScroll: true });
     },
     closePanel() {

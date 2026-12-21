@@ -40,7 +40,7 @@ window.LTGL = {
   },
 
   /*
-   * Recorrido 3D del estudio (portada). Cada lugar de la maqueta lleva a una parte
+   * Universo LTGL: recorrido 3D opcional del estudio. Cada lugar de la maqueta lleva a una parte
    * de la web: lugar = dónde estás, titulo = qué encontrás, bajada = la frase de abajo,
    * seccion = adónde lleva «Ver sección completa».
    */

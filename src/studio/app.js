@@ -32,7 +32,8 @@ const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = (a) => ((a % 360) + 540) % 360 - 180;
 
-export async function initStudio({ section, config = {}, reducedMotion = false, debug = false } = {}) {
+export async function initStudio({ section, config = {}, reducedMotion = false, debug = false, immersive = false, onExit = null } = {}) {
+  // immersive: el estudio ocupa toda la pantalla (Universo LTGL); onExit(sección?) vuelve a la web
   const data = config.estudio3d || {};
   const texts = {};
   ZONES.forEach((z) => { texts[z.id] = Object.assign({ lugar: z.id, titulo: z.id, bajada: '', seccion: '#inicio' }, (data.zonas || {})[z.id]); });
@@ -48,6 +49,7 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
     videos: config.videos || [],
     embeds: config.embeds || {},
     onAction: (a, arg) => act(a, arg),
+    immersive,
   });
   ui.setProgress(0.06);
 
@@ -261,8 +263,9 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
       case 'next': step(1); break;
       case 'back': back(); break;
       case 'light': state.warm = !state.warm; ui.setLight(state.warm); break;
-      case 'index': scrollToSel('#inicio'); break;
-      case 'section': scrollToSel(arg); break;
+      case 'index': if (onExit) onExit(); else scrollToSel('#inicio'); break;
+      case 'section': if (onExit) onExit(arg); else scrollToSel(arg); break;
+      case 'exit': if (onExit) onExit(); break;
       case 'skip': skipIntro(); break;
       default: break;
     }
@@ -291,7 +294,8 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
     }
     return null;
   }
-  canvas.style.touchAction = 'pan-y';
+  // en la página el gesto vertical hace scroll; a pantalla completa todo el gesto es del estudio
+  canvas.style.touchAction = immersive ? 'none' : 'pan-y';
   canvas.addEventListener('pointerdown', (e) => {
     state.lastInput = performance.now();
     if (state.mode === 'intro') { skipIntro(); return; }
@@ -322,7 +326,7 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
         canvas.classList.add('is-dragging');
         const az = drag.az - dx * 0.22;
         goal.az = limits ? clamp(az, limits.az0 - limits.azRange, limits.az0 + limits.azRange) : az;
-        if (drag.type === 'mouse') { const pol = drag.pol - dy * 0.15; goal.pol = limits ? clamp(pol, limits.polMin, limits.polMax) : pol; }
+        if (drag.type === 'mouse' || immersive) { const pol = drag.pol - dy * 0.15; goal.pol = limits ? clamp(pol, limits.polMin, limits.polMax) : pol; }
       }
       return;
     }
@@ -345,7 +349,7 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('pointerleave', () => { hoverXY = null; if (state.hover) { state.hover = null; updateBar(); } ui.setCursor(''); });
   canvas.addEventListener('wheel', (e) => {
-    if (!(e.ctrlKey || e.metaKey) || !limits) return;
+    if (!limits || !(immersive || e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     goal.dist = clamp(goal.dist * (1 + e.deltaY * 0.0015), limits.distMin, limits.distMax);
   }, { passive: false });
@@ -365,20 +369,25 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
     return true;
   }
   document.addEventListener('keydown', (e) => {
-    if (!active() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.defaultPrevented || !active() || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable], [role="tab"]')) return;
     state.lastInput = performance.now();
     if (e.key === 'ArrowRight') { e.preventDefault(); act('next'); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); act('prev'); }
-    else if (e.key === 'Escape') { if (state.mode === 'focus') { e.preventDefault(); back(); } }
+    else if (e.key === 'Escape') {
+      if (state.mode === 'focus') { e.preventDefault(); back(); }
+      else if (onExit) { e.preventDefault(); onExit(); }
+    }
     else if (e.key === 'Enter' && !(t && t.closest && t.closest('button, a'))) { e.preventDefault(); goAction(); }
   });
 
   /* ---------- tamaño y visibilidad ---------- */
   function resize() {
-    size.w = Math.max(1, section.clientWidth);
-    size.h = Math.max(1, section.clientHeight);
+    // oculto (universo cerrado) no tiene tamaño: se conserva el último para no armar buffers vacíos
+    if (!section.clientWidth || !section.clientHeight) return;
+    size.w = section.clientWidth;
+    size.h = section.clientHeight;
     renderer.setSize(size.w, size.h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(size.w, size.h);
@@ -586,6 +595,7 @@ export async function initStudio({ section, config = {}, reducedMotion = false, 
     pickDebug(x, y) { const r = canvas.getBoundingClientRect(); ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(W.root, true).slice(0, 6).map((h) => [h.object.name || h.object.type, h.object.userData.zone || '', isVisible(h.object), Math.round(h.distance * 100) / 100, (Array.isArray(h.object.material) ? h.object.material[0] : h.object.material).transparent]); },
     stats() { renderer.info.autoReset = false; renderer.info.reset(); renderer.render(scene, camera); const r = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, programs: renderer.info.programs.length }; renderer.info.autoReset = true; return r; },
     frameNow() { frame(performance.now(), 0.016); },
+    setDpr(v) { perf.cool = Infinity; renderer.setPixelRatio(v); resize(); },
   };
   if (debug) window.__studio = api;
   return api;

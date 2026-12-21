@@ -62,6 +62,7 @@
         <li><a href="#temporada">Temporada</a></li>
         <li><a href="#merch">Merch</a></li>
         <li><a href="#contacto">Contacto</a></li>
+        <li class="nav-uni" data-universe-ui><a href="#universo" data-universe aria-label="Universo 3D: recorré el estudio en 3D"><span class="nav-uni-l">Universo </span>3D</a></li>
       </ul>
     </nav>
     <a class="btn btn-acid btn-sm nav-cta" href="https://wa.me/5491173632176?text=Hola%20LTGL%20Records!%20Quiero%20consultar%20por%20booking" target="_blank" rel="noopener">Booking</a>
@@ -80,6 +81,7 @@
     <li><a href="#merch">Merch</a></li>
     <li><a href="#instagram">Instagram</a></li>
     <li><a href="#contacto">Contacto</a></li>
+    <li class="nav-uni" data-universe-ui><a href="#universo" data-universe>Universo 3D</a></li>
   </ul>
   <p class="mobile-social">
     <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">@ltgl___</a>
@@ -91,9 +93,6 @@
 </div>
 
 <main id="contenido">
-
-<!-- RECORRIDO 3D DEL ESTUDIO (se arma con js/studio3d.js; sin WebGL queda oculto) -->
-<section class="room" id="estudio" aria-label="Recorrido en 3D por el estudio de LTGL Records" hidden></section>
 
 <!-- PORTADA 3D -->
 <section class="hero" id="inicio" aria-label="LTGL Records">
@@ -164,6 +163,42 @@
       <img data-parallax="0.06" src="assets/img/nosotros-retrato-rojo.webp" alt="Retrato de un artista bajo luces rojas en el Year-End 2026" width="860" height="2160" loading="lazy">
       <img data-parallax="-0.05" src="assets/img/nosotros-estudio-rosa.webp" alt="Artista durante una sesión en el estudio LTGL Records, con luz rosa" width="860" height="2160" loading="lazy">
     </div>
+  </div>
+</section>
+
+<!-- UNIVERSO LTGL: entrada opcional al estudio en 3D (se abre a pantalla completa) -->
+<section class="sec uni" id="universo-ltgl" aria-labelledby="uni-t" data-universe-ui>
+  <div class="wrap uni-grid">
+    <div class="uni-copy">
+      <p class="eyebrow">Universo LTGL · Experiencia 3D</p>
+      <h2 class="h2-xl reveal" id="uni-t">Entrá al estudio</h2>
+      <p class="lead reveal">Recorré en 3D nuestro estudio de Parque Chacabuco y el living donde recibimos a los artistas. Cada rincón te muestra una parte del sello y la productora.</p>
+      <ul class="uni-list reveal" aria-label="Qué hay en cada lugar">
+        <li><b>Cabina DJ</b><span>Sesiones</span></li>
+        <li><b>Pantalla</b><span>Escuchá</span></li>
+        <li><b>Escritorio</b><span>Servicios</span></li>
+        <li><b>Estantería</b><span>Paquetes y equipos</span></li>
+        <li><b>Guitarras</b><span>Artista</span></li>
+        <li><b>La barra</b><span>Temporada</span></li>
+      </ul>
+      <div class="actions reveal">
+        <a class="btn btn-acid" href="#universo" data-universe>Entrar al universo 3D</a>
+      </div>
+      <p class="uni-note">Se recorre con el mouse, con el dedo o con las flechas del teclado. Salís cuando quieras y volvés a esta misma parte de la web.</p>
+    </div>
+    <a class="uni-media reveal" href="#universo" data-universe tabindex="-1" aria-hidden="true">
+      <span class="uni-stage">
+        <picture>
+          <source media="(max-width: 520px)" srcset="assets/img/universo-estudio-sm.webp">
+          <img src="assets/img/universo-estudio.webp" alt="" width="1600" height="1000" loading="lazy">
+        </picture>
+        <span class="uni-pin" style="--x:39.3%;--y:62.1%;--xs:37.1%"></span>
+        <span class="uni-pin" style="--x:44.8%;--y:27.4%;--xs:43.8%"></span>
+        <span class="uni-pin" style="--x:60.8%;--y:15.9%;--xs:62.9%"></span>
+        <span class="uni-pin" style="--x:52.0%;--y:42.1%;--xs:52.4%"></span>
+      </span>
+      <span class="uni-go">Entrar <i>↗</i></span>
+    </a>
   </div>
 </section>
 
@@ -677,6 +712,20 @@
     <p>© <span id="year">2026</span> LTGL Records · Buenos Aires, Argentina</p>
   </div>
 </footer>
+
+<!-- UNIVERSO LTGL: el estudio en 3D a pantalla completa (js/studio3d.js se carga recién al entrar) -->
+<div class="universe" id="universo" role="dialog" aria-modal="true" aria-labelledby="universo-t" tabindex="-1" hidden>
+  <p class="universe-brand" id="universo-t"><img src="assets/brand/isotipo.webp" alt="" width="24" height="25"><span>Universo LTGL</span></p>
+  <button class="universe-x" type="button" data-universe-exit aria-label="Salir del universo 3D y volver a la web"><span>Salir</span><i aria-hidden="true">×</i></button>
+  <div class="room-loader universe-wait" role="status">
+    <img src="assets/brand/isotipo.webp" alt="" width="64" height="65">
+    <p class="room-load-t">Armando el estudio…</p>
+    <div class="room-progress" aria-hidden="true"><span></span></div>
+    <p class="universe-fail">No pudimos abrir el 3D en este dispositivo. Todo el contenido está en la web.</p>
+    <button class="btn btn-line btn-sm universe-fail" type="button" data-universe-exit>Volver a la web</button>
+  </div>
+  <section class="room" aria-label="Recorrido en 3D por el estudio de LTGL Records"></section>
+</div>
 
 <!-- Reproductor persistente -->
 <aside class="player" id="player" aria-label="Reproductor" hidden>
