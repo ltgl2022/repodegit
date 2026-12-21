@@ -500,7 +500,7 @@ if (stage && ring) {
       const els = document.elementsFromPoint(e.clientX, e.clientY);
       const fig = els.find((x) => x.tagName === 'FIGURE' && ring.contains(x));
       if (fig) {
-        const list = items.map((f) => ({ src: $('img', f).getAttribute('src'), alt: $('img', f).alt, cap: $('figcaption', f).textContent }));
+        const list = items.map((f) => { const im = $('img', f); return { src: im.dataset.full || im.getAttribute('src'), alt: im.alt, cap: $('figcaption', f).textContent }; });
         lbOpen(list, items.indexOf(fig), $('#c3-next'));
       }
     }
