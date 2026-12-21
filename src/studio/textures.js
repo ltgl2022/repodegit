@@ -649,25 +649,26 @@ export function noisePlateTex(logoImg) {
     g.stroke();
   }
   if (logoImg) {
+    // como la placa real: letras rellenas en tono claro con un borde oscuro quemado alrededor
     const h = H * 0.84, w = h * (logoImg.width / logoImg.height);
     const x0 = (W - w) / 2, y0 = (H - h) / 2;
-    // contorno grabado: silueta engrosada menos la silueta original, en tono claro
-    const [lc, lg] = makeCanvas(W, H);
-    for (let a = 0; a < 20; a++) {
-      const ang = (a / 20) * Math.PI * 2;
-      lg.drawImage(logoImg, x0 + Math.cos(ang) * 4.5, y0 + Math.sin(ang) * 4.5, w, h);
-    }
-    lg.globalCompositeOperation = 'destination-out';
-    lg.drawImage(logoImg, x0, y0, w, h);
-    lg.globalCompositeOperation = 'source-in';
-    lg.fillStyle = '#ecc897'; lg.fillRect(0, 0, W, H);
-    // el interior apenas más claro que la madera
-    const [ic, ig] = makeCanvas(W, H);
-    ig.drawImage(logoImg, x0, y0, w, h);
-    ig.globalCompositeOperation = 'source-in';
-    ig.fillStyle = 'rgba(214,160,104,.28)'; ig.fillRect(0, 0, W, H);
-    g.drawImage(ic, 0, 0);
-    g.drawImage(lc, 0, 0);
+    const tint = (color, grow) => {
+      const [lc, lg] = makeCanvas(W, H);
+      const n = grow ? 20 : 1;
+      for (let a = 0; a < n; a++) {
+        const ang = (a / n) * Math.PI * 2;
+        lg.drawImage(logoImg, x0 + (grow ? Math.cos(ang) * grow : 0), y0 + (grow ? Math.sin(ang) * grow : 0), w, h);
+      }
+      lg.globalCompositeOperation = 'source-in';
+      lg.fillStyle = color; lg.fillRect(0, 0, W, H);
+      return lc;
+    };
+    g.drawImage(tint('rgba(58,30,12,.9)', 3.2), 0, 0);
+    g.drawImage(tint('#e8cfa3', 0), 0, 0);
+    // vetas suaves sobre el grabado
+    g.save(); g.globalAlpha = 0.18; g.globalCompositeOperation = 'multiply';
+    for (let i = 0; i < 40; i++) { g.fillStyle = '#b98a5a'; g.fillRect(0, r() * H, W, 0.8 + r() * 1.4); }
+    g.restore();
   }
   // borde gastado abajo, como la de la foto
   g.fillStyle = 'rgba(40,20,8,.35)'; g.fillRect(0, H - 6, W, 6);

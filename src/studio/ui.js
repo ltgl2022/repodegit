@@ -134,12 +134,14 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
       return f;
     },
     noisebox() {
+      // todo sale de la sección de la web, así el panel y la sección dicen lo mismo
       const f = document.createDocumentFragment();
-      f.appendChild(el('p', 'rp-lead', '<b>Mutación LTGL</b> es mi noisebox. La hizo a mano <b>Lihuel Cases</b>, mi partner y sponsor: soy endorser de la marca.'));
+      f.appendChild(cloneFrom('#noisebox .nb-sub'));
+      f.appendChild(cloneFrom('#noisebox .nb-copy .lead'));
       const g = el('div', 'rp-thumbs rp-nb');
       g.appendChild(cloneFrom('#noisebox .nb-media .zoom'));
       f.appendChild(g);
-      f.appendChild(el('p', 'rp-lead', 'Resortes, flejes de acero, cadena, madera, goma y una placa con el logo de LTGL grabado, sobre una caja verde ácido. Lihuel Cases las hace a pedido en Buenos Aires: conocé sus modelos y encargá la tuya.'));
+      f.appendChild(cloneFrom('#noisebox .nb-copy .body-d'));
       const act = cloneFrom('#noisebox .nb-copy .actions');
       $$('[data-universe]', act).forEach((n) => n.remove());
       f.appendChild(act);

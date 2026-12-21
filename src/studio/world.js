@@ -113,7 +113,7 @@ function makeKit(logoImg) {
     steelStrip: std(0xf2f5f9, 0.24, 0.72, { side: THREE.DoubleSide, envMapIntensity: 7 }),
     pebble: std(0xffffff, 0.92, 0, { map: tex.pebble, bumpMap: tex.pebble, bumpScale: 2 }),
     noisePlate: std(0xffffff, 0.78, 0, { map: tex.plate }),
-    plyEdge: std(0x6b4326, 0.8),
+    plyEdge: std(0x1e1612, 0.7),
     popsicle: std(0xdcae7c, 0.72),
     dowel: std(0xc8915c, 0.7),
     rubberGreen: std(0x22b48e, 0.6),
