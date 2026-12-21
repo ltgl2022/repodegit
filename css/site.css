@@ -551,9 +551,11 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: v
 .rp-igfeed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
 .rp-igfeed a { aspect-ratio: 1; overflow: hidden; background: var(--card); }
 .rp-igfeed img { width: 100%; height: 100%; object-fit: cover; }
-.rp-merch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.rp-merch img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--light); }
-.rp-merch figcaption { margin-top: 6px; font: 400 12px var(--f-mono); color: var(--mut2); }
+.rp-merch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
+.rp-merch .zoom { align-self: start; height: auto; overflow: visible; background: none; color: inherit; text-align: left; }
+.rp-merch .zoom img { display: block; height: auto; aspect-ratio: 3 / 4; background: var(--light); }
+.rp-merch .zoom:hover img, .rp-merch .zoom:focus-visible img { transform: none; outline: 2px solid var(--acid); outline-offset: 2px; }
+.rp-merch .zoom span { display: block; margin-top: 6px; font: 400 11px/1.35 var(--f-mono); color: var(--mut2); }
 .rp-photo { margin-bottom: 14px; }
 .rp-photo img { width: 100%; max-height: 320px; object-fit: cover; object-position: center 35%; }
 .rp-photo figcaption { margin-top: 6px; font: 400 12px var(--f-mono); color: var(--mut2); }

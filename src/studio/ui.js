@@ -178,11 +178,16 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
     silla() {
       const f = document.createDocumentFragment();
       f.appendChild(cloneFrom('#merch .sec-head .lead'));
+      // todos los mockups del carrusel (las fotos de gente quedan en la web); tocar uno lo abre en grande
       const g = el('div', 'rp-merch');
-      $$('#merch .c3-ring figure').slice(0, 4).forEach((fig) => {
-        const img = $('img', fig);
-        const fc = $('figcaption', fig);
-        g.appendChild(el('figure', '', `<img src="${esc(img.getAttribute('src'))}" alt="${esc(img.alt)}" loading="lazy"><figcaption>${esc(fc ? fc.textContent : '')}</figcaption>`));
+      $$('#merch .c3-ring img[data-full]').forEach((img) => {
+        const fc = $('figcaption', img.closest('figure'));
+        const cap = fc ? fc.textContent : '';
+        const b = el('button', 'zoom', `<img src="${esc(img.getAttribute('src'))}" alt="${esc(img.alt)}" loading="lazy"><span>${esc(cap)}</span>`);
+        b.type = 'button';
+        b.dataset.zoom = img.dataset.full;
+        b.dataset.caption = cap;
+        g.appendChild(b);
       });
       f.appendChild(g);
       return f;
