@@ -676,3 +676,64 @@ export function noisePlateTex(logoImg) {
   noise(g, W, H, 9, 93);
   return canvasTex(c, { aniso: 8 });
 }
+
+/* ---------- cartelera de la barra: tablero de fieltro con letras, como el menú de un bar ---------- */
+export function priceBoardTex() {
+  const W = 1024, H = 742;
+  const [c, g] = makeCanvas(W, H);
+  const r = rng(211);
+  g.fillStyle = '#121214'; g.fillRect(0, 0, W, H);
+  // ranuras del fieltro, donde se enganchan las letras
+  for (let y = 10; y < H; y += 22) {
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, y, W, 2);
+    g.fillStyle = 'rgba(255,255,255,.045)'; g.fillRect(0, y + 2, W, 1);
+  }
+  noise(g, W, H, 7, 213);
+  // letras sueltas: cada una un poco torcida, como puestas a mano
+  const letters = (text, x, y, font, color, align = 'center', spacing = 0) => {
+    g.font = font;
+    const ws = [...text].map((ch) => g.measureText(ch).width + spacing);
+    const total = ws.reduce((a, b) => a + b, 0) - spacing;
+    let cx = align === 'center' ? x - total / 2 : x;
+    g.fillStyle = color; g.textBaseline = 'alphabetic';
+    [...text].forEach((ch, i) => {
+      g.save();
+      g.translate(cx + ws[i] / 2, y + (r() - 0.5) * 2.2);
+      g.rotate((r() - 0.5) * 0.05);
+      g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 3; g.shadowOffsetY = 2;
+      g.textAlign = 'center';
+      g.fillText(ch, 0, 0);
+      g.restore();
+      cx += ws[i];
+    });
+  };
+  letters('LTGL RECORDS', W / 2, 88, `600 30px ${MONO}`, '#bdbcb5', 'center', 7);
+  letters('TARIFAS', W / 2, 190, `800 92px ${HEAD}`, '#c6f432', 'center', 6);
+  g.fillStyle = 'rgba(242,240,234,.5)'; g.fillRect(150, 236, W - 300, 3);
+  const left = ['ESTUDIO', 'PRODUCCIÓN', 'CLASES', 'PAQUETES'];
+  const right = ['ALQUILER', 'EVENTOS', 'LOGÍSTICA'];
+  left.forEach((t, i) => letters('· ' + t, 150, 316 + i * 82, `600 44px ${MONO}`, '#f2f0ea', 'left', 3));
+  right.forEach((t, i) => letters('· ' + t, 560, 316 + i * 82, `600 44px ${MONO}`, '#f2f0ea', 'left', 3));
+  letters('CONSULTÁ POR WHATSAPP', W / 2, 680, `600 30px ${MONO}`, '#c6f432', 'center', 5);
+  return canvasTex(c, { aniso: 8 });
+}
+
+/* ---------- placa del buzón de demos ---------- */
+export function demoPlateTex(logoImg) {
+  const W = 512, H = 318;
+  const [c, g] = makeCanvas(W, H);
+  g.fillStyle = '#0f0f11'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#c6f432'; g.lineWidth = 8; g.strokeRect(10, 10, W - 20, H - 20);
+  if (logoImg) {
+    const h = 44, w = h * (logoImg.width / logoImg.height);
+    g.drawImage(logoImg, 36, 34, w, h);
+  }
+  g.fillStyle = '#d8d6cf'; g.font = `600 22px ${MONO}`; g.textBaseline = 'middle'; g.textAlign = 'right';
+  g.fillText('LTGL RECORDS', W - 36, 58);
+  g.textAlign = 'center'; g.fillStyle = '#c6f432'; g.font = `800 104px ${HEAD}`;
+  g.fillText('DEMOS', W / 2, 172);
+  g.fillStyle = '#f2f0ea'; g.font = `600 22px ${MONO}`;
+  g.fillText('SELLO · SIN GÉNEROS', W / 2, 260);
+  noise(g, W, H, 6, 217);
+  return canvasTex(c, { aniso: 8 });
+}

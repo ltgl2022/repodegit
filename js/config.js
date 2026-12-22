@@ -16,7 +16,7 @@ window.LTGL = {
   },
 
   /*
-   * Tienda de merch (sección 09). Para cada prenda:
+   * Tienda de merch (sección 11). Para cada prenda:
    *  · mp: el link de pago de Mercado Pago (en la app: Cobrar › Link de pago, con el nombre y el precio).
    *        Mientras esté vacío, el botón «Comprar» ofrece consultarla por WhatsApp, mail o Instagram.
    *  · precio: opcional, por ejemplo '$35.000'. Si lo dejás vacío, el precio se ve recién en Mercado Pago.
@@ -86,7 +86,7 @@ window.LTGL = {
   },
 
   // Formspree: el mismo formulario que ya usaba la web
-  /* Tarifas: la sección «09 / Tarifas» lee la hoja «Tarifas» de la planilla de precios, publicada en la web
+  /* Tarifas: la sección «10 / Tarifas» lee la hoja «Tarifas» de la planilla de precios, publicada en la web
    *  (Archivo › Compartir › Publicar en la Web, solo esa hoja). Al cambiar un precio en la planilla,
    *  la web lo muestra solo, en unos 5 minutos.
    *  · csv: el link de la hoja publicada en formato CSV.
@@ -140,6 +140,8 @@ window.LTGL = {
       puerta: { lugar: 'Puerta', titulo: 'Ir al living', bajada: 'La recepción: donde arranca y termina cada sesión.', seccion: '#contacto' },
       recepcion: { lugar: 'Living · recepción', titulo: 'Contacto', bajada: 'Te recibimos en el sillón. Escribinos para reservar el estudio.', seccion: '#contacto' },
       barra: { lugar: 'La barra del after', titulo: 'Temporada', bajada: 'Después de cada sesión la charla sigue acá: fechas y ciclos 2026.', seccion: '#temporada' },
+      tarifas: { lugar: 'Cartelera de la barra', titulo: 'Tarifas', bajada: 'Estudio, producción, clases, paquetes, alquiler y eventos: todos los precios.', seccion: '#tarifas' },
+      demos: { lugar: 'Buzón de demos', titulo: 'Sello · Demos', bajada: '¿Producís? Dejá tu demo: escuchamos todas, sin importar el género.', seccion: '#demos' },
       puertaLiving: { lugar: 'Puerta del estudio', titulo: 'Entrar al estudio', bajada: 'Pasá: la cabina, el escritorio y las guitarras.', seccion: '#sesiones' },
     },
   },

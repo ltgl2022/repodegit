@@ -457,10 +457,10 @@ if (tfSec) {
     if (wa) { const go = el('span', 'tf-go', '↗'); go.setAttribute('aria-hidden', 'true'); r.appendChild(go); }
     return r;
   };
-  const render = (data) => {
-    if (data.note) $('#tf-note').textContent = data.note.split('. ')[0].replace(/\.?$/, '.');
-    const cats = $('#tf-cats');
-    const panel = $('#tf-panel');
+  // nodes: dónde va cada parte (la sección de la web o la copia del panel del Universo 3D)
+  const render = (nodes, data) => {
+    if (nodes.note && data.note) nodes.note.textContent = data.note.split('. ')[0].replace(/\.?$/, '.');
+    const { cats, panel } = nodes;
     const show = (i) => {
       const k = data.cats[i];
       const frag = document.createDocumentFragment();
@@ -485,13 +485,13 @@ if (tfSec) {
       show(+b.dataset.i);
     });
     show(0);
-    $('#tf-help').hidden = !wa;
-    const cd = $('#tf-conds');
-    if (data.conds.length) {
-      $('ul', cd).replaceChildren(...data.conds.map((t) => el('li', '', t)));
-      cd.hidden = false;
+    if (nodes.help) nodes.help.hidden = !wa;
+    if (nodes.conds && data.conds.length) {
+      $('ul', nodes.conds).replaceChildren(...data.conds.map((t) => el('li', '', t)));
+      nodes.conds.hidden = false;
     }
   };
+  const fail = (panel) => panel.replaceChildren(el('p', 'tf-msg', 'No pudimos cargar las tarifas. Miralas en la planilla.'));
   // primero la planilla publicada; si Google no responde, la copia local
   const get = async (url, ms) => {
     const ctl = 'AbortController' in window ? new AbortController() : null;
@@ -507,15 +507,23 @@ if (tfSec) {
       if (timer) clearTimeout(timer);
     }
   };
+  // se pide una sola vez y lo usan la sección y el panel 3D
+  let tfData = null;
+  const loadData = () => tfData || (tfData = (async () => {
+    let data = T.csv ? await get(T.csv, 8000) : null;
+    const from = data ? 'planilla' : 'respaldo';
+    if (!data && T.respaldo) data = await get(T.respaldo, 8000);
+    return { data, from };
+  })());
   let started = false;
-  const load = async () => {
+  const load = () => {
     if (started) return;
     started = true;
-    let data = T.csv ? await get(T.csv, 8000) : null;
-    tfSec.dataset.from = data ? 'planilla' : 'respaldo';
-    if (!data && T.respaldo) data = await get(T.respaldo, 8000);
-    if (data) render(data);
-    else $('#tf-panel').replaceChildren(el('p', 'tf-msg', 'No pudimos cargar las tarifas. Miralas en la planilla.'));
+    loadData().then(({ data, from }) => {
+      tfSec.dataset.from = from;
+      if (data) render({ cats: $('#tf-cats'), panel: $('#tf-panel'), help: $('#tf-help'), conds: $('#tf-conds'), note: $('#tf-note') }, data);
+      else fail($('#tf-panel'));
+    });
   };
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
@@ -523,6 +531,16 @@ if (tfSec) {
     }, { rootMargin: '1200px 0px' });
     io.observe(tfSec);
   } else load();
+  // la cartelera de la barra del Universo 3D arma su propia copia de la lista
+  window.ltglTarifas = {
+    planilla: ($('#tf-sheet') || {}).href || '',
+    mount(box) {
+      box.classList.add('tf-compact');
+      box.innerHTML = '<div class="filters tf-cats" role="group" aria-label="Categorías de tarifas"></div><div class="tf-panel"><p class="tf-msg">Cargando tarifas…</p></div><details class="tf-conds" hidden><summary>Condiciones</summary><ul></ul></details>';
+      const nodes = { cats: $('.tf-cats', box), panel: $('.tf-panel', box), conds: $('.tf-conds', box) };
+      loadData().then(({ data }) => (data ? render(nodes, data) : fail(nodes.panel)));
+    },
+  };
 }
 
 /* ---------- visor de fotos ---------- */
@@ -945,6 +963,65 @@ $('#f-wa').addEventListener('click', () => {
   const msg = `Hola LTGL Records!${nombre ? ' Soy ' + nombre + '.' : ''} Me interesa: ${motivo}.${texto ? ' ' + texto : ''}`;
   window.open(`${C.links.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 });
+
+// «Lanzar con el sello»: las demos tienen su propio formulario
+const fSello = $('#f-sello');
+const fMotivo = $('#f-motivo');
+if (fSello && fMotivo) {
+  const syncSello = () => { fSello.hidden = !/sello/i.test(fMotivo.value); };
+  fMotivo.addEventListener('change', syncSello);
+  syncSello();
+}
+
+/* ---------- demos del sello: llegan por Formspree, como el formulario de contacto ---------- */
+const dform = $('#demo-form');
+if (dform) {
+  dform.noValidate = true; // primero se completa el https:// del link y después se valida
+  const dmsg = $('#demo-msg');
+  const send = $('#d-send');
+  const link = $('#d-link');
+  const mail = (C.links || {}).email || '';
+  const val = (n) => String((dform.elements[n] && dform.elements[n].value) || '').trim();
+  const pick = (n) => { const r = $(`input[name="${n}"]:checked`, dform); return r ? r.value : ''; };
+  const fixLink = () => { const v = link.value.trim(); if (v && !/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) link.value = 'https://' + v; };
+  link.addEventListener('blur', fixLink);
+  const resumen = () => [
+    ['Artista', val('artista')], ['Email', val('email')], ['Ciudad', val('ciudad')], ['Redes', val('redes')],
+    ['Link', val('link')], ['Temas', val('temas')], ['Estado', pick('estado')], ['Sonido', val('sonido')], ['IA generativa', pick('ia')],
+  ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n') + (val('mensaje') ? `\n\n${val('mensaje')}` : '');
+  const otraVia = () => (mail ? ` Probá con «Mandarla por mail» o escribinos a ${mail}.` : '');
+  dform.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    fixLink();
+    if (!dform.reportValidity()) return;
+    const who = val('artista');
+    const fd = new FormData(dform);
+    fd.set('_subject', `Demo para LTGL Records · ${who}`);
+    send.disabled = true;
+    dmsg.className = 'form-msg';
+    dmsg.textContent = 'Enviando tu demo…';
+    try {
+      const r = await fetch(C.formspree || dform.action, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      if (r.ok) {
+        dform.reset();
+        dmsg.className = 'form-msg dm-ok';
+        dmsg.textContent = `¡Gracias, ${who}! Recibimos tu demo. Te respondemos por mail en hasta 4 semanas.`;
+      } else dmsg.textContent = 'No se pudo enviar.' + otraVia();
+    } catch (err) {
+      dmsg.textContent = 'Sin conexión.' + otraVia();
+    } finally {
+      send.disabled = false;
+    }
+  });
+  // el mail sale con lo que ya esté completo
+  const mailBtn = $('#d-mail');
+  if (!mail) mailBtn.hidden = true;
+  mailBtn.addEventListener('click', () => {
+    fixLink();
+    const subject = `Demo para LTGL Records${val('artista') ? ' · ' + val('artista') : ''}`;
+    mailBtn.href = `mailto:${mail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(resumen() || 'Hola LTGL Records! Les mando mi demo:')}`;
+  });
+}
 
 /* ---------- mapa ---------- */
 $('#map-load').addEventListener('click', () => {

@@ -586,6 +586,28 @@ export function bottle(K, h, r, mat, labelMat) {
   return g;
 }
 
+/* buzón de demos del sello: caja de chapa contra la pared, con ranura, placa «DEMOS» y un cassette asomando */
+export function demoBox(K, plateMat) {
+  const g = group();
+  const W = 0.3, Hb = 0.38, D = 0.13;
+  rbox(g, K.m.mailbox, W, Hb, D, 0.018, 0, -Hb / 2, D / 2, 3);
+  boxAt(g, K.m.neonLime, -W / 2 + 0.014, Hb / 2 - 0.05, D - 0.002, W / 2 - 0.014, Hb / 2 - 0.034, D + 0.003);
+  boxAt(g, K.m.void, -0.1, 0.082, D - 0.006, 0.1, 0.104, D + 0.002);
+  boxAt(g, K.m.aluDark, -0.112, 0.104, D - 0.002, 0.112, 0.112, D + 0.012);
+  // el cassette entra por la ranura y asoma unos centímetros
+  const cas = group(g, 0.018, 0.093, D);
+  cas.rotation.x = 0.1;
+  boxAt(cas, K.m.cassette, -0.05, -0.006, -0.03, 0.05, 0.006, 0.036);
+  boxAt(cas, K.m.neonLime, -0.038, 0.006, 0.004, 0.038, 0.0075, 0.026);
+  [-0.022, 0.022].forEach((x) => cyl(cas, K.m.void, 0.0075, 0.0075, 0.0016, x, 0.0062, 0.015, 12));
+  plane(g, plateMat, 0.25, 0.155, 0, -0.058, D + 0.0016);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
+    const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 10), K.m.chrome);
+    sc.rotation.x = Math.PI / 2; sc.position.set(a * 0.135, -0.058 + b * 0.088, D + 0.002); g.add(sc);
+  });
+  return g;
+}
+
 /* cortina de voile: plano ondulado translúcido */
 export function curtain(K, w, h, folds = 7) {
   const geo = new THREE.PlaneGeometry(w, h, folds * 6, 1);

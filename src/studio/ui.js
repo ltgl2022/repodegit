@@ -225,6 +225,27 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
       f.appendChild(cloneFrom('#contacto .contact-list'));
       return f;
     },
+    tarifas() {
+      // la lista sale de la misma planilla publicada que la sección Tarifas de la web
+      const f = document.createDocumentFragment();
+      f.appendChild(el('p', 'rp-lead', 'La cartelera de la barra tiene todos los precios: <b>estudio, producción, clases, paquetes, alquiler y eventos</b>. Tocá un servicio para consultarlo por WhatsApp.'));
+      const box = el('div', 'rp-tf');
+      const T = window.ltglTarifas;
+      if (T && T.mount) T.mount(box);
+      else box.appendChild(el('p', 'rp-lead', 'Las tarifas están en la sección de la web.'));
+      f.appendChild(box);
+      if (T && T.planilla) f.appendChild(el('p', 'rp-cta', `<a class="btn btn-line btn-sm" href="${esc(T.planilla)}" target="_blank" rel="noopener">Ver la planilla ↗</a>`));
+      return f;
+    },
+    demos() {
+      // la invitación del sello, tal cual está en la sección Demos; el formulario queda en la web
+      const f = document.createDocumentFragment();
+      f.appendChild(cloneFrom('#demos .dm-lead'));
+      f.appendChild(cloneFrom('#demos .dm-genres'));
+      f.appendChild(el('div', 'actions', '<a class="btn btn-acid" href="#demo-form" data-act="section">Enviar mi demo ↓</a>'));
+      f.appendChild(cloneFrom('#demos .dm-steps'));
+      return f;
+    },
     barra() {
       const f = document.createDocumentFragment();
       f.appendChild(el('p', 'rp-lead', 'Después de cada sesión, la charla sigue en la barra. Así viene la temporada:'));

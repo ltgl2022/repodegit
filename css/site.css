@@ -117,13 +117,13 @@ button { font: inherit; color: inherit; }
 .mobile-menu ul a { display: block; padding: 12px 0; font: 700 clamp(26px, 7vw, 40px)/1.1 var(--f-head); letter-spacing: -.02em; text-decoration: none; }
 .mobile-social { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 28px; font: 400 13px var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--acid); }
 .mobile-social a { padding: 8px 0; }
-/* con todos los links (Tarifas incluido), «Universo» entra desde 1280 px; más angosto se acortan los espacios hasta pasar al menú */
-@media (max-width: 1279px) {
-  .nav-uni-l { display: none; }
+/* con todos los links (Demos y Tarifas incluidos): desde 1399 px se acortan los espacios, desde 1239 px se oculta «Universo» y desde 1159 px pasa al menú */
+@media (max-width: 1399px) {
   .nav-inner { gap: 20px; }
   .nav-links { column-gap: 16px; letter-spacing: .06em; }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1239px) { .nav-uni-l { display: none; } }
+@media (max-width: 1159px) {
   .nav nav { display: none; }
   .nav-cta { margin-left: auto; }
   .burger { display: block; }
@@ -764,6 +764,90 @@ a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
   .tf-price { grid-area: price; font-size: 17px; }
   .tf-go { display: none; }
 }
+/* la misma lista, más compacta, dentro del panel del Universo 3D */
+.tf-compact .tf-cats { margin-bottom: 0; gap: 6px; }
+.tf-compact .filter { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+.tf-compact .tf-panel { min-height: 120px; }
+.tf-compact .tf-title { margin-top: 18px; }
+.tf-compact .tf-sub { margin-top: 18px; }
+.tf-compact .tf-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'main main' 'unit price'; gap: 4px 16px; padding: 12px 2px; }
+.tf-compact .tf-main { grid-area: main; }
+.tf-compact .tf-name { font-size: 15.5px; }
+.tf-compact .tf-desc { font-size: 13.5px; }
+.tf-compact .tf-unit { grid-area: unit; }
+.tf-compact .tf-price { grid-area: price; font-size: 15.5px; }
+.tf-compact .tf-go { display: none; }
+.tf-compact .tf-conds { margin-top: 18px; }
+.tf-compact .tf-conds summary { padding: 12px 14px; }
+.tf-compact .tf-conds ul { padding: 0 14px 14px 30px; font-size: 14px; }
+
+/* ---------- Sello · Demos ---------- */
+/* en la compu: la invitación y las preguntas a la izquierda, el formulario a la derecha; en el celu, en ese orden: invitación, formulario, preguntas */
+.dm-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: 'copy form' 'faq form'; grid-template-rows: auto 1fr; gap: 48px clamp(36px, 5vw, 80px); align-items: start; }
+.dm-copy { grid-area: copy; }
+.dm-form { grid-area: form; }
+.dm-faq { grid-area: faq; }
+.dm-lead { max-width: 580px; }
+.dm-genres { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 28px; }
+.dm-genres li { position: relative; padding: 7px 12px; border: 2px solid var(--line2); font: 400 13px/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mut3); }
+.dm-genres li:not(.dm-you)::after { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 2px; margin-top: -1px; background: var(--acid); transform: rotate(-5deg); }
+.dm-genres .dm-you { background: var(--acid); border-color: var(--acid); color: var(--acid-ink); font-weight: 600; }
+.dm-steps { margin-top: 40px; }
+.dm-steps li { display: grid; grid-template-columns: 52px minmax(0, 1fr); padding: 18px 0; border-top: 2px solid var(--line); }
+.dm-steps li:last-child { border-bottom: 2px solid var(--line); }
+.dm-steps span { font: 700 17px/1.4 var(--f-head); color: var(--acid); }
+.dm-steps h3 { font: 600 19px/1.3 var(--f-head); letter-spacing: -.01em; }
+.dm-steps p { margin-top: 6px; font-size: 15.5px; line-height: 1.5; color: var(--mut2); max-width: 560px; }
+.light .dm-genres li { border-color: var(--light-line); color: var(--light-mut2); }
+.light .dm-genres li:not(.dm-you)::after { background: var(--light-ink); }
+.light .dm-genres .dm-you { background: var(--light-ink); border-color: var(--light-ink); color: var(--acid); }
+.light .dm-steps li { border-color: var(--light-line); }
+.light .dm-steps span { color: var(--light-ink); }
+.light .dm-steps p { color: var(--light-mut); }
+/* el formulario: la tarjeta oscura del sello */
+.dm-form { color: var(--ink); }
+.light .dm-form .btn-line { border-color: var(--ink); color: var(--ink); }
+.light .dm-form .btn-line:hover { background: var(--ink); color: var(--bg); }
+.dm-form .form-grid { margin-top: 18px; }
+.form label small { font: 400 13px/1.4 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--mut3); }
+.dm-opts { min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.dm-opts legend { width: 100%; padding: 0; margin-bottom: 8px; font: 400 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mut3); }
+.form .dm-opts label { position: relative; display: block; }
+.form .dm-opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.dm-opts span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--line2); font: 400 15px var(--f-body); letter-spacing: 0; text-transform: none; color: var(--ink); transition: background .2s, border-color .2s, color .2s; }
+.dm-opts label:hover span { border-color: var(--ink); }
+.dm-opts input:checked + span { background: var(--acid); border-color: var(--acid); color: var(--acid-ink); }
+.dm-opts input:focus-visible + span { outline: 2px solid var(--acid); outline-offset: 3px; }
+.form .dm-check { flex-direction: row; align-items: flex-start; gap: 12px; font: 400 14.5px/1.45 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--mut); cursor: pointer; }
+.form .dm-check input { flex: 0 0 22px; width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--acid); }
+.form input:user-invalid, .form textarea:user-invalid { border-color: #ff7a59; }
+.dm-privacy { margin-top: 6px; font-size: 13px; color: var(--mut3); }
+.dm-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.dm-form .btn[disabled] { opacity: .6; cursor: progress; }
+.dm-ok { padding: 16px 18px; border: 2px solid var(--acid); color: var(--ink); font-size: 15.5px; line-height: 1.5; }
+.dm-ok b { color: var(--acid); }
+.form-hint { margin: -4px 0 0; font-size: 14px; }
+.form-hint a { color: var(--acid); }
+/* preguntas frecuentes */
+.dm-faq-t { margin-bottom: 12px; font: 400 13px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--light-mut2); }
+.dm-faq details { border-top: 2px solid var(--light-line); }
+.dm-faq details:last-child { border-bottom: 2px solid var(--light-line); }
+.dm-faq summary { list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; cursor: pointer; font: 600 17px/1.35 var(--f-head); letter-spacing: -.01em; }
+.dm-faq summary::-webkit-details-marker { display: none; }
+.dm-faq summary::after { content: '+'; flex: none; font: 400 22px/1 var(--f-mono); }
+.dm-faq details[open] summary::after { content: '–'; }
+.dm-faq summary:hover { color: var(--light-mut); }
+.dm-faq details p { padding: 0 0 20px; color: var(--light-mut); max-width: 560px; }
+@media (max-width: 1000px) {
+  .dm-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'form' 'faq'; grid-template-rows: auto; }
+}
+/* en el Universo 3D: el buzón de demos y la cartelera de tarifas */
+.room-pbody .dm-lead { font-size: 15.5px; }
+.room-pbody .dm-genres { margin-top: 14px; }
+.room-pbody .dm-steps { margin-top: 18px; }
+.room-pbody .dm-steps li { grid-template-columns: 40px minmax(0, 1fr); padding: 12px 0; }
+.room-pbody .dm-steps h3 { font-size: 16px; }
+.room-pbody .dm-steps p { font-size: 14px; }
 
 /* la noisebox: una foto grande y cuatro chicas; abajo, los dos micrófonos con su nombre */
 .nb-media { display: grid; gap: 10px; }
