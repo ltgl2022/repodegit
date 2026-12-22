@@ -20,20 +20,21 @@ window.LTGL = {
    *  · mp: el link de pago de Mercado Pago (en la app: Cobrar › Link de pago, con el nombre y el precio).
    *        Mientras esté vacío, el botón «Comprar» ofrece consultarla por WhatsApp, mail o Instagram.
    *  · precio: opcional, por ejemplo '$35.000'. Si lo dejás vacío, el precio se ve recién en Mercado Pago.
+   *  · ml: opcional, el link de la publicación en Mercado Libre. Si está, el cuadro de compra suma «Comprala en Mercado Libre».
    *  · talles: opcional, por ejemplo ['S', 'M', 'L', 'XL']. Si está vacío y la prenda tiene una ficha con tabla,
    *            se usan los talles de la tabla; si no, el talle se acuerda por mensaje.
    *  · ficha: la descripción y la tabla de talles que usa la prenda (están en «fichas», más abajo).
    */
   tienda: {
-    'remera-over-summer': { mp: '', precio: '', talles: [], ficha: 'remera-over' },
-    'remera-over-wash-summer': { mp: '', precio: '', talles: [], ficha: 'remera-over' },
-    'musculosa-over-summer': { mp: '', precio: '', talles: [], ficha: 'musculosa-over' },
-    'buzo-over-clasico': { mp: '', precio: '', talles: [], ficha: 'buzo-over' },
-    'remera-over-clasica': { mp: '', precio: '', talles: [], ficha: 'remera-over' },
-    'remera-over-clasica-blanca': { mp: '', precio: '', talles: [], ficha: 'remera-over' },
-    'baby-tee': { mp: '', precio: '', talles: [] },
-    'gorra-clasica-negra': { mp: '', precio: '', talles: ['Único'] },
-    'gorra-clasica-gris': { mp: '', precio: '', talles: ['Único'] },
+    'remera-over-summer': { mp: 'https://mpago.la/1fSLEqC', ml: '', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'remera-over-wash-summer': { mp: 'https://mpago.la/2dNXvFX', ml: '', precio: '$42.000', talles: [], ficha: 'remera-over' },
+    'musculosa-over-summer': { mp: 'https://mpago.la/2RxLMXf', ml: '', precio: '$32.000', talles: [], ficha: 'musculosa-over' },
+    'buzo-over-clasico': { mp: 'https://mpago.la/2Ss59LP', ml: '', precio: '$65.000', talles: [], ficha: 'buzo-over' },
+    'remera-over-clasica': { mp: 'https://mpago.la/2QRCmJN', ml: '', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'remera-over-clasica-blanca': { mp: 'https://mpago.la/2UzHDU6', ml: '', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'baby-tee': { mp: 'https://mpago.la/2GoZ1WY', ml: '', precio: '$30.000', talles: [] },
+    'gorra-clasica-negra': { mp: 'https://mpago.la/1JC2VtJ', ml: '', precio: '$25.000', talles: ['Único'] },
+    'gorra-clasica-gris': { mp: 'https://mpago.la/1kEAPto', ml: '', precio: '$25.000', talles: ['Único'] },
   },
 
   /* Fichas de las prendas: la descripción y la tabla de talles (medidas en cm) que se ven en el cuadro de compra.

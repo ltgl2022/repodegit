@@ -383,6 +383,8 @@ html.buy-open { overflow: hidden; }
 .buy-steps p { margin: 0 0 12px; color: var(--dim); font-size: 15px; line-height: 1.45; }
 .buy-steps b { display: inline-block; width: 22px; font: 600 14px var(--f-mono); color: var(--acid); }
 .buy-step-pay[hidden] { display: none; }
+.buy-ml { margin-top: 8px; }
+.buy-ml[hidden] { display: none; }
 .buy-contact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .buy-contact .btn { padding-inline: 6px; }
 .buy.is-paid .buy-contact .btn { border-color: var(--acid); }

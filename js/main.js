@@ -714,6 +714,9 @@ if (buy && typeof buy.showModal === 'function') {
     renderFicha(ficha);
     $('.buy-step-pay', buy).hidden = !cur.mp;
     if (cur.mp) $('.buy-mp', buy).href = cur.mp;
+    const ml = String(cfg.ml || '').trim();
+    $('.buy-ml', buy).hidden = !ml;
+    if (ml) $('.buy-ml', buy).href = ml;
     $('.buy-after', buy).innerHTML = cur.mp
       ? '<b>2</b>Mandanos el comprobante y coordinamos la entrega:'
       : `Esta prenda todavía no tiene link de pago. Escribinos y te pasamos precio${cur.sizes ? '' : ', talles'} y entrega:`;
