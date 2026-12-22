@@ -731,17 +731,29 @@ html.in-universe .player { z-index: 85; left: 20px; right: auto; }
 .nb-copy .body-d { max-width: 560px; margin-top: 16px; color: var(--mut); }
 .nb-sub { margin-top: 14px; max-width: 560px; font: 600 clamp(19px, 1.9vw, 26px)/1.25 var(--f-head); letter-spacing: -.01em; color: var(--acid); }
 .nb-copy .lead { margin-top: 22px; }
-/* una foto grande y cuatro chicas */
-.nb-media { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; aspect-ratio: 2 / 1; }
-.nb-media .zoom:first-child { grid-row: span 2; }
+/* la noisebox: una foto grande y cuatro chicas; abajo, los dos micrófonos con su nombre */
+.nb-media { display: grid; gap: 10px; }
+.nb-mosaic { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; aspect-ratio: 2 / 1; }
+.nb-mosaic .zoom:first-child { grid-row: span 2; }
+.nb-mics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nb-mic { align-self: start; height: auto; overflow: visible; background: none; color: inherit; text-align: left; }
+.nb-mic-ph { display: block; overflow: hidden; aspect-ratio: 1; background: var(--card); }
+.nb-mic-t { display: block; margin-top: 10px; font: 600 16px/1.3 var(--f-head); letter-spacing: -.005em; color: var(--ink); }
+.nb-mic-t small { display: block; margin-bottom: 4px; font: 400 11px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--acid); }
 @media (max-width: 900px) {
   .nb-grid { grid-template-columns: minmax(0, 1fr); }
-  .nb-media { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; aspect-ratio: auto; gap: 8px; }
-  .nb-media .zoom { aspect-ratio: 1; }
-  .nb-media .zoom:first-child { grid-row: auto; grid-column: span 4; }
+  .nb-media { gap: 8px; }
+  .nb-mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; aspect-ratio: auto; gap: 8px; }
+  .nb-mosaic .zoom { aspect-ratio: 1; }
+  .nb-mosaic .zoom:first-child { grid-row: auto; grid-column: span 4; }
+  .nb-mics { gap: 8px; }
+  .nb-mic-t { font-size: 14px; }
 }
-/* fotos de la noisebox dentro del panel 3D */
-.rp-nb { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* fotos de la noisebox y los micrófonos dentro del panel 3D: tres chicas, dos medianas y los micrófonos */
+.rp-nb { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .room-pbody .nb-sub { margin: 0 0 12px; font-size: 17px; }
-.rp-nb .zoom { aspect-ratio: 1; height: auto; }
+.rp-nb .zoom { grid-column: span 2; aspect-ratio: 1; height: auto; }
+.rp-nb .zoom:nth-child(4), .rp-nb .zoom:nth-child(5) { grid-column: span 3; }
 .rp-nb .zoom img { aspect-ratio: auto; }
+.rp-nb .nb-mic { grid-column: span 3; aspect-ratio: auto; margin-top: 4px; }
+.rp-nb .nb-mic-t { margin-top: 6px; font-size: 13px; }
