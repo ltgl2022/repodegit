@@ -838,7 +838,7 @@ a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
 .dm-faq details[open] summary::after { content: '–'; }
 .dm-faq summary:hover { color: var(--light-mut); }
 .dm-faq details p { padding: 0 0 20px; color: var(--light-mut); max-width: 560px; }
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .dm-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'form' 'faq'; grid-template-rows: auto; }
 }
 /* en el Universo 3D: el buzón de demos y la cartelera de tarifas */
