@@ -689,6 +689,9 @@ if (buy && typeof buy.showModal === 'function') {
       list.appendChild(lab);
     });
     $('.buy-sizes', buy).hidden = !sizes.length;
+    // un solo talle (las gorras): queda elegido y la leyenda no pide elegir
+    $('.buy-sizes legend', buy).textContent = sizes.length === 1 ? 'Talle' : 'Elegí el talle';
+    if (sizes.length === 1) $('input[name="talle"]', list).checked = true;
     const fit = $('.buy-fit', buy);
     fit.textContent = (ficha && ficha.calce) || '';
     fit.hidden = !fit.textContent;

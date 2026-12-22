@@ -30,8 +30,10 @@ window.LTGL = {
     'musculosa-over-summer': { mp: '', precio: '', talles: [], ficha: 'musculosa-over' },
     'buzo-over-clasico': { mp: '', precio: '', talles: [], ficha: 'buzo-over' },
     'remera-over-clasica': { mp: '', precio: '', talles: [], ficha: 'remera-over' },
-    'gorra-clasica-negra': { mp: '', precio: '', talles: [] },
-    'gorra-clasica-gris': { mp: '', precio: '', talles: [] },
+    'remera-over-clasica-blanca': { mp: '', precio: '', talles: [], ficha: 'remera-over' },
+    'baby-tee': { mp: '', precio: '', talles: [] },
+    'gorra-clasica-negra': { mp: '', precio: '', talles: ['Único'] },
+    'gorra-clasica-gris': { mp: '', precio: '', talles: ['Único'] },
   },
 
   /* Fichas de las prendas: la descripción y la tabla de talles (medidas en cm) que se ven en el cuadro de compra.
