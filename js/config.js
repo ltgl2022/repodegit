@@ -15,6 +15,76 @@ window.LTGL = {
     maps: 'https://maps.app.goo.gl/fUDKB1h7j7ADDGUd9',
   },
 
+  /*
+   * Tienda de merch (sección 09). Para cada prenda:
+   *  · mp: el link de pago de Mercado Pago (en la app: Cobrar › Link de pago, con el nombre y el precio).
+   *        Mientras esté vacío, el botón «Comprar» ofrece consultarla por WhatsApp, mail o Instagram.
+   *  · precio: opcional, por ejemplo '$35.000'. Si lo dejás vacío, el precio se ve recién en Mercado Pago.
+   *  · ml: opcional, el link de la publicación en Mercado Libre. Si está, el cuadro de compra suma «Comprala en Mercado Libre».
+   *  · talles: opcional, por ejemplo ['S', 'M', 'L', 'XL']. Si está vacío y la prenda tiene una ficha con tabla,
+   *            se usan los talles de la tabla; si no, el talle se acuerda por mensaje.
+   *  · ficha: la descripción y la tabla de talles que usa la prenda (están en «fichas», más abajo).
+   */
+  tienda: {
+    'remera-over-summer': { mp: 'https://mpago.la/1fSLEqC', ml: 'https://www.mercadolibre.com.ar/up/MLAU6407733201', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'remera-over-wash-summer': { mp: 'https://mpago.la/2dNXvFX', ml: 'https://www.mercadolibre.com.ar/up/MLAU6475848562', precio: '$42.000', talles: [], ficha: 'remera-over' },
+    'musculosa-over-summer': { mp: 'https://mpago.la/2RxLMXf', ml: 'https://www.mercadolibre.com.ar/up/MLAU6408454231', precio: '$32.000', talles: [], ficha: 'musculosa-over' },
+    'buzo-over-clasico': { mp: 'https://mpago.la/2Ss59LP', ml: 'https://www.mercadolibre.com.ar/up/MLAU6408546183', precio: '$65.000', talles: [], ficha: 'buzo-over' },
+    'remera-over-clasica': { mp: 'https://mpago.la/2QRCmJN', ml: 'https://www.mercadolibre.com.ar/up/MLAU6476059624', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'remera-over-clasica-blanca': { mp: 'https://mpago.la/2UzHDU6', ml: 'https://www.mercadolibre.com.ar/up/MLAU6408203405', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'baby-tee': { mp: 'https://mpago.la/2GoZ1WY', ml: 'https://www.mercadolibre.com.ar/up/MLAU6476640548', precio: '$30.000', talles: [], ficha: 'baby-tee' },
+    'gorra-clasica-negra': { mp: 'https://mpago.la/1JC2VtJ', ml: 'https://articulo.mercadolibre.com.ar/MLA-4365340776', precio: '$25.000', talles: ['Único'] },
+    'gorra-clasica-gris': { mp: 'https://mpago.la/1kEAPto', ml: 'https://articulo.mercadolibre.com.ar/MLA-4365340778', precio: '$25.000', talles: ['Único'] },
+  },
+
+  /* Fichas de las prendas: la descripción y la tabla de talles (medidas en cm) que se ven en el cuadro de compra.
+   * Varias prendas pueden usar la misma ficha, como las tres remeras over. */
+  fichas: {
+    'remera-over': {
+      calce: 'Calce oversize, pensado para caer amplio y cómodo. Antes de elegir, mirá la tabla de talles.',
+      intro: 'Diseñada y hecha en Argentina, con estética urbana: calce amplio, tela con cuerpo y terminaciones pensadas para durar. Del estudio a la pista.',
+      secciones: [
+        { titulo: 'La prenda', items: ['Oversize unisex, de calce amplio y moderno', 'Algodón peinado 100% · 20.1', 'Tela de mucho cuerpo y resistente', 'Cuello reforzado', 'Terminaciones pensadas para durar', 'Tacto suave y estampa bien definida'] },
+        { titulo: 'Preparación y entrega', texto: 'Cada prenda se prepara especialmente para tu pedido, en hasta 5 días hábiles. Cuando está lista, coordinamos la entrega con vos por WhatsApp, mail o Instagram. Los días de preparación no incluyen los de la entrega.' },
+        { titulo: 'Cuidados', texto: 'Para que la prenda y la estampa duren:', items: ['Mejor lavala del revés', 'Con agua fría o a baja temperatura', 'Sin lavandina ni productos abrasivos', 'Nada de secadora a alta temperatura', 'No planches directo sobre la estampa', 'No la retuerzas'] },
+      ],
+      pie: 'Hecha en Argentina junto a Darry.',
+      tabla: {
+        dibujo: 'remera',
+        columnas: ['Largo', 'Ancho', 'Manga'],
+        filas: { T1: [73, 55, 23], T2: [76, 57, 25], T3: [77, 58, 26], T4: [79, 60, 27], T5: [80, 62, 29] },
+        nota: 'Medidas en cm. Pueden variar de 1 a 2 cm porque se toman en el corte de la prenda.',
+      },
+    },
+    'musculosa-over': {
+      calce: 'Algodón peinado, calce oversize. Antes de elegir, mirá la tabla de talles.',
+      tabla: {
+        dibujo: 'musculosa',
+        columnas: ['Largo', 'Ancho'],
+        filas: { S: [78, 57], M: [80, 59], L: [82, 62], XL: [84, 65] },
+        nota: 'Medidas en cm. Pueden variar de 1 a 2 cm porque se toman en el corte de la prenda.',
+      },
+    },
+    'buzo-over': {
+      calce: 'Buzo frisado, calce oversize. Antes de elegir, mirá la tabla de talles.',
+      tabla: {
+        dibujo: 'buzo',
+        columnas: ['Largo', 'Ancho'],
+        filas: { S: [67, 62], M: [70, 64], L: [73, 66], XL: [76, 68] },
+        nota: 'Medidas en cm. Pueden variar de 1 a 2 cm porque se toman en el corte de la prenda.',
+      },
+    },
+    'baby-tee': {
+      calce: 'Baby tee de calce ajustado y corto. Antes de elegir, mirá la tabla de talles.',
+      tabla: {
+        dibujo: 'babytee',
+        columnas: ['Largo', 'Ancho'],
+        filas: { S: [44, 40], M: [46, 42], L: [48, 44], XL: [50, 46] },
+        nota: 'Medidas aproximadas en cm. Pueden variar de 1 a 2 cm porque se toman en el corte de la prenda.',
+      },
+    },
+  },
+
   // Formspree: el mismo formulario que ya usaba la web
   formspree: 'https://formspree.io/f/mdobbwnl',
 

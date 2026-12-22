@@ -500,7 +500,7 @@ if (stage && ring) {
       const els = document.elementsFromPoint(e.clientX, e.clientY);
       const fig = els.find((x) => x.tagName === 'FIGURE' && ring.contains(x));
       if (fig) {
-        const list = items.map((f) => ({ src: $('img', f).getAttribute('src'), alt: $('img', f).alt, cap: $('figcaption', f).textContent }));
+        const list = items.map((f) => { const im = $('img', f); return { src: im.dataset.full || im.getAttribute('src'), alt: im.alt, cap: $('figcaption', f).textContent }; });
         lbOpen(list, items.indexOf(fig), $('#c3-next'));
       }
     }
@@ -513,6 +513,244 @@ if (stage && ring) {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestAnimationFrame(loop); }).observe(stage);
   new ResizeObserver(layout).observe(ring);
   layout();
+}
+
+/* ---------- tienda de merch: pago con Mercado Pago y entrega por mensaje ---------- */
+const buy = $('#compra');
+if (buy && typeof buy.showModal === 'function') {
+  const shopCfg = C.tienda || {};
+  const fichas = C.fichas || {};
+  const L = C.links || {};
+  let cur = null;
+  let opener = null;
+  // siluetas para la tabla de talles y por dónde se mide cada cosa: [x1, y1, x2, y2, centro x, centro y, giro]
+  const NECK = [['tee-in', 'M176 28Q220 14 264 28C252 56 188 56 176 28Z'], ['rib', 'M178 31C190 52 250 52 262 31']];
+  const DIBUJOS = {
+    remera: {
+      vb: '-24 0 488 420',
+      parts: [['tee', 'M176 28L82 56L10 146L58 188L84 166L84 396L356 396L356 166L382 188L430 146L358 56L264 28C252 56 188 56 176 28Z'], ...NECK,
+        ['seam', 'M86 384L354 384'], ['seam', 'M16.6 138.5L64.6 180.5'], ['seam', 'M423.4 138.5L375.4 180.5'], ['seam', 'M82 56Q92 112 84 166'], ['seam', 'M358 56Q348 112 356 166']],
+      logo: [280, 84, 34],
+      ms: { largo: [184, 32, 184, 392, 184, 318, 0], ancho: [88, 206, 352, 206, 272, 206, 0], manga: [372, 45, 444, 135, 408, 90, 51.3] },
+    },
+    musculosa: {
+      vb: '-24 0 488 420',
+      parts: [['tee', 'M176 28L100 46C112 110 110 176 84 214L84 396L356 396L356 214C330 176 328 110 340 46L264 28C252 56 188 56 176 28Z'], ...NECK,
+        ['seam', 'M86 384L354 384'], ['seam', 'M110 50C121 112 119 178 95 216'], ['seam', 'M330 50C319 112 321 178 345 216']],
+      logo: [278, 88, 34],
+      ms: { largo: [184, 32, 184, 392, 184, 318, 0], ancho: [88, 236, 352, 236, 272, 236, 0] },
+    },
+    // baby tee: más angosta, manga corta y largo al cuerpo
+    babytee: {
+      vb: '-24 0 488 356',
+      parts: [['tee', 'M176 28L106 48L52 116L90 150L110 134Q122 230 110 332L330 332Q318 230 330 134L350 150L388 116L334 48L264 28C252 56 188 56 176 28Z'], ...NECK,
+        ['seam', 'M111 320L329 320'], ['seam', 'M58.5 108.5L96.5 142.5'], ['seam', 'M381.5 108.5L343.5 142.5'], ['seam', 'M106 48Q116 92 110 134'], ['seam', 'M334 48Q324 92 330 134']],
+      logo: [276, 80, 30],
+      ms: { largo: [184, 32, 184, 328, 184, 262, 0], ancho: [116, 176, 324, 176, 266, 176, 0] },
+    },
+    buzo: {
+      vb: '-30 -12 500 424',
+      parts: [['tee', 'M170 52C158 12 194 -2 220 -2C246 -2 282 12 270 52Z'], ['tee-in', 'M188 52C186 26 202 14 220 14C238 14 254 26 252 52Z'],
+        ['tee', 'M176 46L66 74L-6 318L44 334L60 176L60 396L380 396L380 176L396 334L446 318L374 74L264 46C250 64 232 82 220 86C208 82 190 64 176 46Z'],
+        ['seam', 'M0.8 295L46.4 310'], ['seam', 'M439.2 295L393.6 310'], ['seam', 'M62 366L378 366'], ['seam', 'M150 236L290 236L314 326L126 326Z'],
+        ['seam', 'M66 74Q74 126 60 176'], ['seam', 'M374 74Q366 126 380 176'], ['cord', 'M208 84L206 142M232 84L234 142']],
+      logo: [284, 100, 34],
+      ms: { largo: [184, 50, 184, 392, 184, 352, 0], ancho: [64, 196, 376, 196, 296, 196, 0] },
+    },
+  };
+  const arrowPath = (x1, y1, x2, y2) => {
+    const f = (n) => n.toFixed(1);
+    const head = (x, y, d) => {
+      const ux = Math.cos(d), uy = Math.sin(d);
+      return `M${f(x - ux * 11 - uy * 6)} ${f(y - uy * 11 + ux * 6)}L${x} ${y}L${f(x - ux * 11 + uy * 6)} ${f(y - uy * 11 - ux * 6)}`;
+    };
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    return `M${x1} ${y1}L${x2} ${y2}${head(x2, y2, a)}${head(x1, y1, a + Math.PI)}`;
+  };
+  const drawGuide = (kind, cols) => {
+    const d = DIBUJOS[kind];
+    if (!d) return '';
+    const keys = cols.map((c) => String(c).toLowerCase());
+    let out = '';
+    d.parts.forEach(([cls, path]) => { out += `<path class="${cls}" d="${path}"/>`; });
+    // el isotipo de LTGL en el pecho, como en las prendas
+    if (d.logo) {
+      const [lx, ly, lw] = d.logo;
+      out += `<image class="tee-logo" href="assets/brand/isotipo-claro.svg" x="${lx}" y="${ly}" width="${lw}" height="${(lw * 600 / 587).toFixed(1)}"/>`;
+    }
+    Object.keys(d.ms).filter((k) => keys.includes(k)).forEach((k) => {
+      const [x1, y1, x2, y2, cx, cy, rot] = d.ms[k];
+      out += `<path class="ms" d="${arrowPath(x1, y1, x2, y2)}"/><g class="pill" data-col="${k}" transform="translate(${cx} ${cy}) rotate(${rot})"><rect y="-15" height="30" rx="2"/><text text-anchor="middle" dominant-baseline="central" y="1"></text></g>`;
+    });
+    return `<svg class="buy-tee" viewBox="${d.vb}" aria-hidden="true">${out}</svg>`;
+  };
+  // la etiqueta del dibujo crece con el texto (la letra mono mide 0,6 de su tamaño)
+  const setPill = (g, label) => {
+    $('text', g).textContent = label;
+    const w = Math.round(label.length * 0.6 * 19 + 24);
+    const r = $('rect', g);
+    r.setAttribute('x', -w / 2);
+    r.setAttribute('width', w);
+  };
+  const buildTable = (tabla, name) => {
+    const t = document.createElement('table');
+    t.className = 'buy-table';
+    t.setAttribute('aria-label', `Medidas de ${name}, en centímetros`);
+    const hr = t.createTHead().insertRow();
+    ['Talle', ...tabla.columnas].forEach((c) => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = c;
+      hr.appendChild(th);
+    });
+    const tb = t.createTBody();
+    Object.keys(tabla.filas).forEach((talle) => {
+      const tr = tb.insertRow();
+      tr.dataset.talle = talle;
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = talle;
+      tr.appendChild(th);
+      (tabla.filas[talle] || []).forEach((v) => { tr.insertCell().textContent = v; });
+    });
+    return t;
+  };
+  const renderFicha = (ficha) => {
+    const det = $('.buy-ficha', buy);
+    const body = $('.buy-ficha-body', buy);
+    det.open = false;
+    body.textContent = '';
+    const secs = ficha && Array.isArray(ficha.secciones) ? ficha.secciones : [];
+    if (!ficha || !(ficha.intro || secs.length)) { det.hidden = true; return; }
+    const add = (tag, text, cls) => {
+      const n = document.createElement(tag);
+      n.textContent = text;
+      if (cls) n.className = cls;
+      body.appendChild(n);
+      return n;
+    };
+    if (ficha.intro) add('p', ficha.intro, 'buy-ficha-intro');
+    secs.forEach((sec) => {
+      if (sec.titulo) add('h4', sec.titulo);
+      if (sec.texto) add('p', sec.texto);
+      if (Array.isArray(sec.items) && sec.items.length) {
+        const ul = add('ul', '');
+        sec.items.forEach((it) => {
+          const li = document.createElement('li');
+          li.textContent = it;
+          ul.appendChild(li);
+        });
+      }
+    });
+    if (ficha.pie) add('p', ficha.pie, 'buy-ficha-pie');
+    det.hidden = false;
+  };
+  // el mensaje lleva la prenda y el talle, así el comprobante llega con todo lo necesario
+  const refresh = () => {
+    if (!cur) return;
+    const size = $('input[name="talle"]:checked', buy);
+    const t = size ? ` (talle ${size.value})` : '';
+    const text = cur.mp
+      ? `Hola LTGL Records! Compré por Mercado Pago: ${cur.name}${t}. Te paso el comprobante${cur.sizes && !size ? ' y el talle' : ''} para coordinar la entrega.`
+      : `Hola LTGL Records! Quiero comprar: ${cur.name}${t}. ¿Me pasás precio${size ? '' : ', talles'} y entrega?`;
+    const wa = $('.buy-wa', buy);
+    if (L.whatsapp) wa.href = `${L.whatsapp}?text=${encodeURIComponent(text)}`;
+    wa.hidden = !L.whatsapp;
+    const mail = $('.buy-mail', buy);
+    const subject = `${cur.mp ? 'Compra' : 'Consulta'} de merch: ${cur.name}${t}`;
+    if (L.email) mail.href = `mailto:${L.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    mail.hidden = !L.email;
+    if (cur.tabla) {
+      const sel = size ? size.value : '';
+      const row = sel ? cur.tabla.filas[sel] : null;
+      $$('.buy-table tbody tr', buy).forEach((tr) => tr.classList.toggle('is-sel', tr.dataset.talle === sel));
+      $$('.buy-tee .pill', buy).forEach((g) => {
+        const i = cur.tabla.columnas.findIndex((c) => String(c).toLowerCase() === g.dataset.col);
+        setPill(g, g.dataset.col.toUpperCase() + (row && row[i] != null ? ` ${row[i]}` : ''));
+      });
+    }
+  };
+  const openBuy = (p, from) => {
+    const cfg = shopCfg[p.dataset.prod] || {};
+    const ficha = (cfg.ficha && fichas[cfg.ficha]) || null;
+    const tabla = ficha && ficha.tabla && ficha.tabla.filas && Array.isArray(ficha.tabla.columnas) ? ficha.tabla : null;
+    let sizes = Array.isArray(cfg.talles) ? cfg.talles.filter(Boolean).map(String) : [];
+    if (!sizes.length && tabla) sizes = Object.keys(tabla.filas);
+    cur = { name: $('.shop-name', p).textContent.trim(), mp: String(cfg.mp || '').trim(), sizes: sizes.length > 0, tabla };
+    opener = from;
+    buy.classList.remove('is-paid');
+    $('.buy-img', buy).src = $('.shop-img img', p).getAttribute('src');
+    $('.buy-line', buy).textContent = $('.shop-line', p).textContent;
+    $('.buy-name', buy).textContent = cur.name;
+    const pr = $('.buy-price', buy);
+    pr.textContent = cfg.precio || '';
+    pr.hidden = !cfg.precio;
+    const list = $('.buy-size-list', buy);
+    list.textContent = '';
+    sizes.forEach((s) => {
+      const lab = document.createElement('label');
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'talle'; inp.value = s;
+      const sp = document.createElement('span');
+      sp.textContent = s;
+      lab.append(inp, sp);
+      list.appendChild(lab);
+    });
+    $('.buy-sizes', buy).hidden = !sizes.length;
+    // un solo talle (las gorras): queda elegido y la leyenda no pide elegir
+    $('.buy-sizes legend', buy).textContent = sizes.length === 1 ? 'Talle' : 'Elegí el talle';
+    if (sizes.length === 1) $('input[name="talle"]', list).checked = true;
+    const fit = $('.buy-fit', buy);
+    fit.textContent = (ficha && ficha.calce) || '';
+    fit.hidden = !fit.textContent;
+    const guide = $('.buy-guide', buy);
+    const gb = $('.buy-guide-body', buy);
+    guide.open = false;
+    gb.textContent = '';
+    if (tabla) {
+      const fig = drawGuide(tabla.dibujo, tabla.columnas);
+      if (fig) gb.insertAdjacentHTML('beforeend', fig);
+      gb.appendChild(buildTable(tabla, cur.name));
+      if (tabla.nota) {
+        const n = document.createElement('p');
+        n.className = 'buy-guide-note';
+        n.textContent = tabla.nota;
+        gb.appendChild(n);
+      }
+    }
+    guide.hidden = !tabla;
+    renderFicha(ficha);
+    $('.buy-step-pay', buy).hidden = !cur.mp;
+    if (cur.mp) $('.buy-mp', buy).href = cur.mp;
+    const ml = String(cfg.ml || '').trim();
+    $('.buy-ml', buy).hidden = !ml;
+    if (ml) $('.buy-ml', buy).href = ml;
+    $('.buy-after', buy).innerHTML = cur.mp
+      ? '<b>2</b>Mandanos el comprobante y coordinamos la entrega:'
+      : `Esta prenda todavía no tiene link de pago. Escribinos y te pasamos precio${cur.sizes ? '' : ', talles'} y entrega:`;
+    refresh();
+    document.documentElement.classList.add('buy-open');
+    buy.showModal();
+  };
+  $$('.shop-item[data-prod]').forEach((p) => {
+    const cfg = shopCfg[p.dataset.prod] || {};
+    const pr = $('.shop-price', p);
+    if (cfg.precio && pr) { pr.textContent = cfg.precio; pr.hidden = false; }
+    const b = $('.shop-buy', p);
+    if (b) b.addEventListener('click', (e) => { e.preventDefault(); openBuy(p, b); });
+  });
+  buy.addEventListener('change', refresh);
+  $('.buy-mp', buy).addEventListener('click', () => buy.classList.add('is-paid'));
+  // tocar afuera del cuadro lo cierra
+  buy.addEventListener('click', (e) => {
+    if (e.target !== buy) return;
+    const r = buy.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) buy.close();
+  });
+  buy.addEventListener('close', () => {
+    document.documentElement.classList.remove('buy-open');
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+  });
 }
 
 /* ---------- paquetes → WhatsApp ---------- */
