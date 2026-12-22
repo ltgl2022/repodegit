@@ -91,6 +91,13 @@ window.LTGL = {
    *  la web lo muestra solo, en unos 5 minutos.
    *  · csv: el link de la hoja publicada en formato CSV.
    *  · respaldo: copia local que se muestra si Google no responde (se renueva al volver a publicar la web). */
+  /* Próximas fechas: la sección «Próximas fechas», el aviso del inicio, el link «Fechas» del menú y las fechas
+   *  de la sección del artista leen la hoja «Fechas» de la misma planilla, publicada en la web junto con «Tarifas».
+   *  Solo se muestran las fechas por venir con «Publicar» tildado; cada una se va sola a las 6 de la mañana del día
+   *  siguiente. Sin fechas por venir, no aparece nada de esto. */
+  fechas: {
+    csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS2f3nxrpYw_9RG166yiT1nvrMCYkARDwdLt_LdLDiPjhP7an1iqJhADAXQfSeYVDQt4P-KNQqN_ouO/pub?gid=2027003&single=true&output=csv',
+  },
   tarifas: {
     csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS2f3nxrpYw_9RG166yiT1nvrMCYkARDwdLt_LdLDiPjhP7an1iqJhADAXQfSeYVDQt4P-KNQqN_ouO/pub?gid=2027001&single=true&output=csv',
     respaldo: 'assets/data/tarifas.csv',

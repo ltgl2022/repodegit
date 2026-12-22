@@ -383,31 +383,263 @@ new IntersectionObserver(([e], obs) => {
   if (e.isIntersecting) { mountEmbeds('spotify'); obs.disconnect(); }
 }, { rootMargin: '600px 0px' }).observe($('#escucha'));
 
+/* ---------- CSV de las hojas publicadas de la planilla (Fechas y Tarifas) ---------- */
+// CSV con comillas, comas y saltos de línea dentro de las celdas
+const parseCSV = (text) => {
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map((r) => r.map((c) => c.trim()));
+};
+const fetchText = async (url, ms) => {
+  const ctl = 'AbortController' in window ? new AbortController() : null;
+  const timer = ctl && setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, ctl ? { signal: ctl.signal } : {});
+    return r.ok ? await r.text() : null;
+  } catch (e) {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+
+/* ---------- próximas fechas: salen de la hoja «Fechas»; sin fechas por venir no aparece nada ---------- */
+const fxSec = $('#fechas');
+if (fxSec && C.fechas && C.fechas.csv) {
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  const LIMIT = 6; // con más fechas, el resto queda detrás de «Ver todas»
+  const mk = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  };
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  // dd/mm/aaaa (como la muestra la hoja) o aaaa-mm-dd; una fecha imposible, como 32/13, se descarta
+  const parseDate = (s) => {
+    const t = String(s || '').trim();
+    let m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const [y, mo, da] = m ? [+m[3], +m[2], +m[1]] : (m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)) ? [+m[1], +m[2], +m[3]] : [];
+    if (!y) return null;
+    const d = new Date(y, mo - 1, da);
+    return d.getMonth() === mo - 1 && d.getDate() === da ? d : null;
+  };
+  const yes = (s) => /^(true|verdadero|si|sí|x|1)$/i.test(String(s || '').trim());
+  const url = (u) => (/^https?:\/\//i.test(u) ? u : /^[\w-]+(\.[\w-]+)+(\/|$)/.test(u) ? 'https://' + u : '');
+  const isStream = (e) => /stream|en vivo|online/i.test(e.formato) || /youtube|twitch/i.test(e.lugar);
+  // la hora que se pueda leer de «Hora» (23:00, 23 h, 23 a 6 h)
+  const startTime = (e) => {
+    const m = e.hora.match(/^(\d{1,2})(?:[:.](\d{2}))?/);
+    return m && +m[1] < 24 ? [+m[1], +(m[2] || 0)] : null;
+  };
+  const toEvents = (rows) => {
+    const head = (rows[0] || []).map(norm);
+    const at = {};
+    ['fecha', 'hora', 'de', 'formato', 'evento', 'con', 'lugar', 'ciudad', 'link', 'boton', 'nota', 'publicar'].forEach((k) => { at[k] = head.indexOf(k); });
+    if (at.fecha < 0 || at.evento < 0) return [];
+    const now = new Date();
+    return rows.slice(1).map((r) => {
+      const get = (k) => (at[k] >= 0 ? String(r[at[k]] || '').trim() : '');
+      const date = parseDate(get('fecha'));
+      if (!date || !get('evento')) return null;
+      if (at.publicar >= 0 && !yes(get('publicar'))) return null;
+      // la fecha sigue visible hasta las 6 de la mañana del día siguiente: las fiestas terminan tarde
+      if (new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 6) <= now) return null;
+      const de = norm(get('de'));
+      return {
+        date, hora: get('hora'), de: !de || /records|sello|productora/.test(de) ? 'sello' : 'artista',
+        formato: get('formato'), evento: get('evento'), con: get('con'), lugar: get('lugar'), ciudad: get('ciudad'),
+        link: url(get('link')), boton: get('boton'), nota: get('nota'),
+      };
+    }).filter(Boolean).sort((a, b) => a.date - b.date || a.hora.localeCompare(b.hora));
+  };
+  const short = (d) => `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
+  const soon = (d) => {
+    const now = new Date();
+    const days = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    return days <= 0 ? 'Hoy' : days === 1 ? 'Mañana' : '';
+  };
+  const summary = (ev) => {
+    if (!ev.length) return '';
+    const n = ev.length === 1 ? '1 fecha' : `${ev.length} fechas`;
+    const a = ev[0].date, b = ev[ev.length - 1].date;
+    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) return `${n} en ${MESES[a.getMonth()]}`;
+    return `${n} · de ${MESES[a.getMonth()]} a ${MESES[b.getMonth()]}${a.getFullYear() !== b.getFullYear() ? ' de ' + b.getFullYear() : ''}`;
+  };
+  // «+ Agendar»: la fecha lista para guardar en Google Calendar
+  const gcal = (e) => {
+    const t = startTime(e);
+    const f = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    const fh = (d) => `${f(d)}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+    const day = e.date;
+    const dates = t
+      ? `${fh(new Date(day.getFullYear(), day.getMonth(), day.getDate(), t[0], t[1]))}/${fh(new Date(day.getFullYear(), day.getMonth(), day.getDate(), t[0] + 5, t[1]))}`
+      : `${f(day)}/${f(new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1))}`;
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: e.evento, dates, ctz: 'America/Argentina/Buenos_Aires' });
+    const where = [e.lugar, e.ciudad].filter(Boolean).join(', ');
+    if (where) q.set('location', where);
+    const details = [e.formato, e.con, e.link].filter(Boolean).join('\n');
+    if (details) q.set('details', details);
+    return 'https://calendar.google.com/calendar/render?' + q.toString();
+  };
+  const item = (e) => {
+    const a = mk('article', 'fx-item');
+    a.dataset.de = e.de;
+    const when = soon(e.date);
+    if (when) a.classList.add('is-soon');
+    const t = mk('time', 'fx-date');
+    t.dateTime = ymd(e.date);
+    t.append(mk('span', 'fx-dow', DIAS[e.date.getDay()]), mk('span', 'fx-day', String(e.date.getDate())), mk('span', 'fx-mon', MESES[e.date.getMonth()].slice(0, 3)));
+    const main = mk('div', 'fx-main');
+    const tags = mk('p', 'fx-tags');
+    if (when) tags.appendChild(mk('span', 'fx-tag is-soon', when));
+    tags.appendChild(mk('span', 'fx-tag is-who', e.de === 'sello' ? 'LTGL Records' : 'LTGL'));
+    if (e.formato) tags.appendChild(mk('span', 'fx-tag', e.formato));
+    main.append(tags, mk('h3', 'fx-title', e.evento));
+    if (e.con) main.appendChild(mk('p', 'fx-with', e.con));
+    const place = [e.lugar, e.ciudad, e.hora].filter(Boolean).join(' · ');
+    if (place) main.appendChild(mk('p', 'fx-place', place));
+    if (e.nota) main.appendChild(mk('p', 'fx-note', e.nota));
+    const cta = mk('div', 'fx-cta');
+    if (e.link) {
+      const label = e.boton || (isStream(e) ? 'Ver en vivo' : 'Más info');
+      const b = mk('a', 'btn btn-acid btn-sm', label + ' ↗');
+      b.href = e.link; b.target = '_blank'; b.rel = 'noopener';
+      b.setAttribute('aria-label', `${label}: ${e.evento}, ${short(e.date)}`);
+      cta.appendChild(b);
+    }
+    const cal = mk('a', 'fx-cal', '+ Agendar');
+    cal.href = gcal(e); cal.target = '_blank'; cal.rel = 'noopener';
+    cal.setAttribute('aria-label', `Agendar ${e.evento} en Google Calendar`);
+    cta.appendChild(cal);
+    a.append(t, main, cta);
+    return a;
+  };
+  // datos para Google: cada fecha como evento (MusicEvent de schema.org)
+  const jsonLd = (all) => {
+    const home = location.href.split('#')[0];
+    const data = all.map((e) => {
+      const t = startTime(e);
+      const online = isStream(e);
+      const ev = {
+        '@context': 'https://schema.org', '@type': 'MusicEvent', name: e.evento,
+        startDate: t ? `${ymd(e.date)}T${pad(t[0])}:${pad(t[1])}:00-03:00` : ymd(e.date),
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: `https://schema.org/${online ? 'Online' : 'Offline'}EventAttendanceMode`,
+        location: online
+          ? { '@type': 'VirtualLocation', url: e.link || home }
+          : { '@type': 'Place', name: e.lugar || e.ciudad || 'Buenos Aires', address: { '@type': 'PostalAddress', addressLocality: e.ciudad || 'Buenos Aires', addressCountry: 'AR' } },
+        organizer: { '@type': 'Organization', name: 'LTGL Records', url: home },
+        url: e.link || home + '#fechas',
+      };
+      if (e.de === 'artista') ev.performer = { '@type': 'Person', name: 'LTGL' };
+      if (e.formato || e.con) ev.description = [e.formato, e.con].filter(Boolean).join(' · ');
+      return ev;
+    });
+    const s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.id = 'fx-ld';
+    s.textContent = JSON.stringify(data);
+    document.head.appendChild(s);
+  };
+  const show = (all) => {
+    const list = $('#fx-list');
+    const more = $('#fx-more');
+    const moreB = $('#fx-more-b');
+    const cats = $('#fx-cats');
+    let filter = '';
+    let open = false;
+    const render = () => {
+      const shown = all.filter((e) => !filter || e.de === filter);
+      const visible = open ? shown : shown.slice(0, LIMIT);
+      const months = new Set(shown.map((e) => e.date.getFullYear() * 12 + e.date.getMonth()));
+      const frag = document.createDocumentFragment();
+      let last = null;
+      visible.forEach((e) => {
+        const k = e.date.getFullYear() * 12 + e.date.getMonth();
+        if (months.size > 1 && k !== last) {
+          const h = mk('p', 'fx-month', `${MESES[e.date.getMonth()]} ${e.date.getFullYear()}`);
+          h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '3');
+          frag.appendChild(h);
+          last = k;
+        }
+        frag.appendChild(item(e));
+      });
+      list.replaceChildren(frag);
+      list.classList.toggle('has-months', months.size > 1);
+      more.hidden = open || shown.length <= LIMIT;
+      moreB.textContent = `Ver todas las fechas (${shown.length})`;
+      $('#fx-sum').textContent = summary(shown);
+    };
+    const setFilter = (de) => {
+      filter = de;
+      open = false;
+      $$('.filter', cats).forEach((b) => { const on = b.dataset.de === de; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+      render();
+    };
+    cats.hidden = !(all.some((e) => e.de === 'sello') && all.some((e) => e.de === 'artista'));
+    cats.addEventListener('click', (ev) => { const b = ev.target.closest('.filter'); if (b) setFilter(b.dataset.de); });
+    moreB.addEventListener('click', () => {
+      open = true;
+      render();
+      const first = $$('.fx-item', list)[LIMIT];
+      if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+    });
+    render();
+    fxSec.hidden = false;
+    // «Fechas» en el menú, solo mientras haya fechas
+    $$('[data-fechas]').forEach((li) => { li.hidden = false; });
+    document.documentElement.classList.add('has-fechas');
+    // la próxima, en el inicio
+    const next = all[0];
+    const hn = $('#hero-next');
+    if (hn && next) {
+      $('#hero-next-t').textContent = [soon(next.date) || short(next.date), next.evento, next.lugar].filter(Boolean).join(' · ');
+      hn.hidden = false;
+    }
+    // las de LTGL, en la sección del artista
+    const mine = all.filter((e) => e.de === 'artista');
+    const ar = $('#ar-next');
+    if (ar && mine.length) {
+      $('#ar-next-list').replaceChildren(...mine.slice(0, 3).map((e) => {
+        const li = mk('li');
+        li.append(mk('b', '', soon(e.date) || short(e.date)), mk('span', '', [e.evento, [e.lugar, e.ciudad].filter(Boolean).join(', ')].filter(Boolean).join(' · ')));
+        return li;
+      }));
+      ar.hidden = false;
+      $('.ar-next-all', ar).addEventListener('click', () => { if (!cats.hidden) setFilter('artista'); });
+    }
+    jsonLd(all);
+  };
+  fetchText(C.fechas.csv, 8000).then((text) => {
+    const all = text && /fecha/i.test(text.slice(0, 200)) ? toEvents(parseCSV(text)) : [];
+    fxSec.dataset.n = String(all.length);
+    if (all.length) show(all);
+  });
+}
+
 /* ---------- tarifas: salen de la hoja «Tarifas» publicada de la planilla de precios ---------- */
 const tfSec = $('#tarifas');
 if (tfSec) {
   const T = C.tarifas || {};
   const wa = (C.links || {}).whatsapp || '';
-  // CSV con comillas, comas y saltos de línea dentro de las celdas
-  const parseCSV = (text) => {
-    const rows = [];
-    let row = [], cell = '', quoted = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (quoted) {
-        if (ch !== '"') cell += ch;
-        else if (text[i + 1] === '"') { cell += '"'; i++; }
-        else quoted = false;
-      } else if (ch === '"') quoted = true;
-      else if (ch === ',') { row.push(cell); cell = ''; }
-      else if (ch === '\n' || ch === '\r') {
-        if (ch === '\r' && text[i + 1] === '\n') i++;
-        row.push(cell); rows.push(row); row = []; cell = '';
-      } else cell += ch;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    return rows.map((r) => r.map((c) => c.trim()));
-  };
   // La hoja: títulos de sección «01 · Nombre», la fila «Servicio | Qué incluye | Unidad | Precio»,
   // un servicio por fila, subtítulos con texto solo en la primera columna y, al final, «Condiciones», una por fila.
   const toData = (rows) => {
