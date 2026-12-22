@@ -67,6 +67,8 @@ function makeKit(logoImg) {
     leafC: T.leafTex('calathea'),
     blind: T.foldsTex({ folds: 5 }),
     skirt: T.foldsTex({ base: '#101012', dir: 'v', folds: 14, dark: 'rgba(0,0,0,.5)' }),
+    priceBoard: T.priceBoardTex(),
+    demoPlate: T.demoPlateTex(logoImg),
   };
   tex.tilesStudio.repeat.set(3.6 / 2.4, 3.2 / 2.4);
   tex.tilesLiving.repeat.set(6.2 / 1.7, 4.6 / 1.7);
@@ -182,6 +184,11 @@ function makeKit(logoImg) {
     screenDeckB: screen(tex.deckB, 1.0),
     screenDark: std(0x050507, 0.2, 0.2),
     pads: std(0x050505, 0.5, 0, { emissive: 0xffffff, emissiveMap: tex.pads, emissiveIntensity: 1.6 }),
+    // cartelera de tarifas y buzón de demos: se leen también con la luz violeta
+    priceBoard: std(0xffffff, 0.92, 0, { map: tex.priceBoard, emissive: 0xffffff, emissiveMap: tex.priceBoard, emissiveIntensity: 0.2 }),
+    demoPlate: std(0xffffff, 0.5, 0.1, { map: tex.demoPlate, emissive: 0xffffff, emissiveMap: tex.demoPlate, emissiveIntensity: 0.25 }),
+    mailbox: std(0x1d1e22, 0.36, 0.6),
+    cassette: std(0xf3f1ea, 0.4, 0.05),
     night: new THREE.MeshBasicMaterial({ map: tex.night }),
     nightW: new THREE.MeshBasicMaterial({ map: tex.nightW }),
   };
@@ -307,7 +314,7 @@ function shelving(K) {
 
 /* ======================= mundo completo ======================= */
 export async function buildWorld({ base = '' } = {}) {
-  try { await Promise.race([document.fonts.load("800 64px 'Unbounded'"), wait(1500)]); } catch (e) { /* sin fuente */ }
+  try { await Promise.race([Promise.all([document.fonts.load("800 64px 'Unbounded'"), document.fonts.load("600 32px 'JetBrains Mono'")]), wait(1500)]); } catch (e) { /* sin fuente */ }
   const logoImg = await loadImage(base + 'assets/brand/isotipo.webp').catch(() => null);
   const K = makeKit(logoImg);
   const root = new THREE.Group();
@@ -507,6 +514,14 @@ export async function buildWorld({ base = '' } = {}) {
   const g2 = P.wineGlass(K); g2.position.set(1.7, 1.045, 4.6); zBar.add(g2);
   const b1 = P.bottle(K, 0.3, 0.04, new THREE.MeshPhysicalMaterial({ color: 0x1f3d1b, roughness: 0.1, transparent: true, opacity: 0.9 }), K.m.boxWhite); b1.position.set(1.85, 1.045, 4.9); zBar.add(b1);
 
+  // --- cartelera de la barra (Tarifas): el menú del living, con todo lo que ofrece el estudio ---
+  const zBoard = Z('tarifas', sA);
+  const pb = P.framed(K, 0.72, 0.52, K.m.priceBoard, K.m.woodDark, 0.03); pb.position.set(2.2, 1.66, 3.322); zBoard.add(pb);
+
+  // --- buzón de demos del sello, al lado de la puerta del estudio ---
+  const zDemo = Z('demos', sA);
+  const db = P.demoBox(K, K.m.demoPlate); db.position.set(1.46, 1.24, 3.32); zDemo.add(db);
+
   // --- puerta vista desde el living ---
   const zDoorL = Z('puertaLiving', sA);
   boxAt(zDoorL, K.m.doorWhite, 0.14, 0, 3.32, 0.2, 2.11, 3.336);
@@ -561,6 +576,8 @@ export async function buildWorld({ base = '' } = {}) {
     puerta: { room: 'studio', anchor: V(0.6, 1.3, 3.2), door: 'living' },
     recepcion: { room: 'living', anchor: V(-2.05, 1.0, 5.4), focus: { t: V(-1.6, 0.6, 5.4), az: 90, pol: 62, dist: 3.1 } },
     barra: { room: 'living', anchor: V(1.75, 1.3, 4.65), focus: { t: V(1.6, 0.95, 4.65), az: -90, pol: 66, dist: 2.9 } },
+    tarifas: { room: 'living', anchor: V(2.2, 2.04, 3.36), focus: { t: V(2.2, 1.64, 3.4), az: 0, pol: 84, dist: 1.45 } },
+    demos: { room: 'living', anchor: V(1.46, 1.52, 3.42), focus: { t: V(1.46, 1.24, 3.45), az: -12, pol: 80, dist: 1.2 } },
     puertaLiving: { room: 'living', anchor: V(0.6, 1.3, 3.34), door: 'studio' },
   };
   Object.entries(meta).forEach(([id, v]) => Object.assign(zones[id], v));

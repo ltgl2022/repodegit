@@ -18,9 +18,9 @@ const D2R = Math.PI / 180;
 const ZONES = [
   { id: 'cabina' }, { id: 'noisebox' }, { id: 'aro' }, { id: 'pantalla' }, { id: 'escritorio' }, { id: 'silla' },
   { id: 'estanteria' }, { id: 'guitarras' }, { id: 'puerta', door: true },
-  { id: 'recepcion' }, { id: 'barra' }, { id: 'puertaLiving', door: true },
+  { id: 'recepcion' }, { id: 'barra' }, { id: 'tarifas' }, { id: 'demos' }, { id: 'puertaLiving', door: true },
 ];
-const ORDER = ['cabina', 'noisebox', 'aro', 'pantalla', 'escritorio', 'silla', 'estanteria', 'guitarras', 'recepcion', 'barra'];
+const ORDER = ['cabina', 'noisebox', 'aro', 'pantalla', 'escritorio', 'silla', 'estanteria', 'guitarras', 'recepcion', 'barra', 'tarifas', 'demos'];
 const OVERVIEW = {
   studio: { t: [1.8, 0.8, 1.45], az: -30, pol: 52, fit: [2.6, 2.3], azRange: 30, polMin: 34, polMax: 64 },
   living: { t: [0.3, 0.7, 5.45], az: 36, pol: 54, fit: [3.6, 2.9], azRange: 30, polMin: 36, polMax: 64 },

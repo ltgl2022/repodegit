@@ -383,6 +383,166 @@ new IntersectionObserver(([e], obs) => {
   if (e.isIntersecting) { mountEmbeds('spotify'); obs.disconnect(); }
 }, { rootMargin: '600px 0px' }).observe($('#escucha'));
 
+/* ---------- tarifas: salen de la hoja «Tarifas» publicada de la planilla de precios ---------- */
+const tfSec = $('#tarifas');
+if (tfSec) {
+  const T = C.tarifas || {};
+  const wa = (C.links || {}).whatsapp || '';
+  // CSV con comillas, comas y saltos de línea dentro de las celdas
+  const parseCSV = (text) => {
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch !== '"') cell += ch;
+        else if (text[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = false;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.map((r) => r.map((c) => c.trim()));
+  };
+  // La hoja: títulos de sección «01 · Nombre», la fila «Servicio | Qué incluye | Unidad | Precio»,
+  // un servicio por fila, subtítulos con texto solo en la primera columna y, al final, «Condiciones», una por fila.
+  const toData = (rows) => {
+    const data = { note: '', cats: [], conds: [] };
+    let cat = null, conds = false;
+    rows.forEach(([a = '', b = '', c = '', d = '']) => {
+      if (!a && !b && !c && !d) return;
+      const sec = !b && !c && !d && a.match(/^\d{1,2}\s*·\s*(.+)$/);
+      if (sec) {
+        conds = /^condiciones/i.test(sec[1]);
+        cat = conds ? null : { title: sec[1], groups: [{ sub: '', items: [] }] };
+        if (cat) data.cats.push(cat);
+      } else if (conds) {
+        if (a) data.conds.push(a);
+      } else if (!cat) {
+        if (/pesos/i.test(a)) data.note = a;
+      } else if (a === 'Servicio' && d === 'Precio') {
+        // encabezado de la tabla
+      } else if (a && !b && !c && !d) {
+        cat.groups.push({ sub: a, items: [] });
+      } else if (a) {
+        cat.groups[cat.groups.length - 1].items.push({ name: a, desc: b, unit: c, price: d });
+      }
+    });
+    data.cats.forEach((k) => { k.groups = k.groups.filter((g) => g.items.length); });
+    data.cats = data.cats.filter((k) => k.groups.length);
+    return data;
+  };
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  };
+  const row = (it) => {
+    const r = el(wa ? 'a' : 'div', 'tf-row');
+    if (wa) {
+      r.href = `${wa}?text=${encodeURIComponent(`Hola LTGL Records! Quiero consultar por «${it.name}».`)}`;
+      r.target = '_blank';
+      r.rel = 'noopener';
+      r.setAttribute('aria-label', `${it.name}: ${it.price}${it.unit ? ', ' + it.unit.toLowerCase() : ''}. Consultar por WhatsApp`);
+    }
+    const main = el('span', 'tf-main');
+    main.appendChild(el('span', 'tf-name', it.name));
+    if (it.desc) main.appendChild(el('span', 'tf-desc', it.desc));
+    r.append(main, el('span', 'tf-unit', it.unit), el('span', 'tf-price', it.price));
+    if (wa) { const go = el('span', 'tf-go', '↗'); go.setAttribute('aria-hidden', 'true'); r.appendChild(go); }
+    return r;
+  };
+  // nodes: dónde va cada parte (la sección de la web o la copia del panel del Universo 3D)
+  const render = (nodes, data) => {
+    if (nodes.note && data.note) nodes.note.textContent = data.note.split('. ')[0].replace(/\.?$/, '.');
+    const { cats, panel } = nodes;
+    const show = (i) => {
+      const k = data.cats[i];
+      const frag = document.createDocumentFragment();
+      frag.appendChild(el('h3', 'tf-title', k.title));
+      k.groups.forEach((g) => {
+        if (g.sub) frag.appendChild(el('p', 'tf-sub', g.sub));
+        g.items.forEach((it) => frag.appendChild(row(it)));
+      });
+      panel.replaceChildren(frag);
+    };
+    cats.replaceChildren(...data.cats.map((k, i) => {
+      const b = el('button', 'filter' + (i ? '' : ' is-on'), k.title.split(':')[0]);
+      b.type = 'button';
+      b.dataset.i = i;
+      b.setAttribute('aria-pressed', String(!i));
+      return b;
+    }));
+    cats.addEventListener('click', (e) => {
+      const b = e.target.closest('.filter');
+      if (!b) return;
+      $$('.filter', cats).forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+      show(+b.dataset.i);
+    });
+    show(0);
+    if (nodes.help) nodes.help.hidden = !wa;
+    if (nodes.conds && data.conds.length) {
+      $('ul', nodes.conds).replaceChildren(...data.conds.map((t) => el('li', '', t)));
+      nodes.conds.hidden = false;
+    }
+  };
+  const fail = (panel) => panel.replaceChildren(el('p', 'tf-msg', 'No pudimos cargar las tarifas. Miralas en la planilla.'));
+  // primero la planilla publicada; si Google no responde, la copia local
+  const get = async (url, ms) => {
+    const ctl = 'AbortController' in window ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(url, ctl ? { signal: ctl.signal } : {});
+      if (!r.ok) return null;
+      const data = toData(parseCSV(await r.text()));
+      return data.cats.length ? data : null;
+    } catch (e) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+  // se pide una sola vez y lo usan la sección y el panel 3D
+  let tfData = null;
+  const loadData = () => tfData || (tfData = (async () => {
+    let data = T.csv ? await get(T.csv, 8000) : null;
+    const from = data ? 'planilla' : 'respaldo';
+    if (!data && T.respaldo) data = await get(T.respaldo, 8000);
+    return { data, from };
+  })());
+  let started = false;
+  const load = () => {
+    if (started) return;
+    started = true;
+    loadData().then(({ data, from }) => {
+      tfSec.dataset.from = from;
+      if (data) render({ cats: $('#tf-cats'), panel: $('#tf-panel'), help: $('#tf-help'), conds: $('#tf-conds'), note: $('#tf-note') }, data);
+      else fail($('#tf-panel'));
+    });
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: '1200px 0px' });
+    io.observe(tfSec);
+  } else load();
+  // la cartelera de la barra del Universo 3D arma su propia copia de la lista
+  window.ltglTarifas = {
+    planilla: ($('#tf-sheet') || {}).href || '',
+    mount(box) {
+      box.classList.add('tf-compact');
+      box.innerHTML = '<div class="filters tf-cats" role="group" aria-label="Categorías de tarifas"></div><div class="tf-panel"><p class="tf-msg">Cargando tarifas…</p></div><details class="tf-conds" hidden><summary>Condiciones</summary><ul></ul></details>';
+      const nodes = { cats: $('.tf-cats', box), panel: $('.tf-panel', box), conds: $('.tf-conds', box) };
+      loadData().then(({ data }) => (data ? render(nodes, data) : fail(nodes.panel)));
+    },
+  };
+}
+
 /* ---------- visor de fotos ---------- */
 const lb = $('#lightbox');
 const lbImg = $('#lb-img');
@@ -803,6 +963,65 @@ $('#f-wa').addEventListener('click', () => {
   const msg = `Hola LTGL Records!${nombre ? ' Soy ' + nombre + '.' : ''} Me interesa: ${motivo}.${texto ? ' ' + texto : ''}`;
   window.open(`${C.links.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 });
+
+// «Lanzar con el sello»: las demos tienen su propio formulario
+const fSello = $('#f-sello');
+const fMotivo = $('#f-motivo');
+if (fSello && fMotivo) {
+  const syncSello = () => { fSello.hidden = !/sello/i.test(fMotivo.value); };
+  fMotivo.addEventListener('change', syncSello);
+  syncSello();
+}
+
+/* ---------- demos del sello: llegan por Formspree, como el formulario de contacto ---------- */
+const dform = $('#demo-form');
+if (dform) {
+  dform.noValidate = true; // primero se completa el https:// del link y después se valida
+  const dmsg = $('#demo-msg');
+  const send = $('#d-send');
+  const link = $('#d-link');
+  const mail = (C.links || {}).email || '';
+  const val = (n) => String((dform.elements[n] && dform.elements[n].value) || '').trim();
+  const pick = (n) => { const r = $(`input[name="${n}"]:checked`, dform); return r ? r.value : ''; };
+  const fixLink = () => { const v = link.value.trim(); if (v && !/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) link.value = 'https://' + v; };
+  link.addEventListener('blur', fixLink);
+  const resumen = () => [
+    ['Artista', val('artista')], ['Email', val('email')], ['Ciudad', val('ciudad')], ['Redes', val('redes')],
+    ['Link', val('link')], ['Temas', val('temas')], ['Estado', pick('estado')], ['Sonido', val('sonido')], ['IA generativa', pick('ia')],
+  ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n') + (val('mensaje') ? `\n\n${val('mensaje')}` : '');
+  const otraVia = () => (mail ? ` Probá con «Mandarla por mail» o escribinos a ${mail}.` : '');
+  dform.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    fixLink();
+    if (!dform.reportValidity()) return;
+    const who = val('artista');
+    const fd = new FormData(dform);
+    fd.set('_subject', `Demo para LTGL Records · ${who}`);
+    send.disabled = true;
+    dmsg.className = 'form-msg';
+    dmsg.textContent = 'Enviando tu demo…';
+    try {
+      const r = await fetch(C.formspree || dform.action, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      if (r.ok) {
+        dform.reset();
+        dmsg.className = 'form-msg dm-ok';
+        dmsg.textContent = `¡Gracias, ${who}! Recibimos tu demo. Te respondemos por mail en hasta 4 semanas.`;
+      } else dmsg.textContent = 'No se pudo enviar.' + otraVia();
+    } catch (err) {
+      dmsg.textContent = 'Sin conexión.' + otraVia();
+    } finally {
+      send.disabled = false;
+    }
+  });
+  // el mail sale con lo que ya esté completo
+  const mailBtn = $('#d-mail');
+  if (!mail) mailBtn.hidden = true;
+  mailBtn.addEventListener('click', () => {
+    fixLink();
+    const subject = `Demo para LTGL Records${val('artista') ? ' · ' + val('artista') : ''}`;
+    mailBtn.href = `mailto:${mail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(resumen() || 'Hola LTGL Records! Les mando mi demo:')}`;
+  });
+}
 
 /* ---------- mapa ---------- */
 $('#map-load').addEventListener('click', () => {

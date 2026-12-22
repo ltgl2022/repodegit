@@ -57,9 +57,11 @@
         <li><a href="#nosotros">Nosotros</a></li>
         <li><a href="#artista">Artista</a></li>
         <li><a href="#escucha">Escuchá</a></li>
+        <li><a href="#demos">Demos</a></li>
         <li><a href="#sesiones">Sesiones</a></li>
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#temporada">Temporada</a></li>
+        <li><a href="#tarifas">Tarifas</a></li>
         <li><a href="#merch">Merch</a></li>
         <li><a href="#contacto">Contacto</a></li>
         <li class="nav-uni" data-universe-ui><a href="#universo" data-universe aria-label="Universo 3D: recorré el estudio en 3D"><span class="nav-uni-l">Universo </span>3D</a></li>
@@ -75,9 +77,11 @@
     <li><a href="#nosotros">Nosotros</a></li>
     <li><a href="#artista">Artista</a></li>
     <li><a href="#escucha">Escuchá</a></li>
+    <li><a href="#demos">Demos</a></li>
     <li><a href="#sesiones">Sesiones</a></li>
     <li><a href="#servicios">Servicios</a></li>
     <li><a href="#temporada">Temporada</a></li>
+    <li><a href="#tarifas">Tarifas</a></li>
     <li><a href="#merch">Merch</a></li>
     <li><a href="#instagram">Instagram</a></li>
     <li><a href="#contacto">Contacto</a></li>
@@ -182,6 +186,8 @@
         <li><b>La barra</b><span>Temporada</span></li>
         <li><b>Aro de luz</b><span>Instagram</span></li>
         <li><b>Noisebox</b><span>Mutación LTGL</span></li>
+        <li><b>Buzón de demos</b><span>Sello · Demos</span></li>
+        <li><b>Cartelera de la barra</b><span>Tarifas</span></li>
       </ul>
       <div class="actions reveal">
         <a class="btn btn-acid" href="#universo" data-universe>Entrar al universo 3D</a>
@@ -358,12 +364,73 @@
   </div>
 </section>
 
-<!-- 04 SESIONES -->
+<!-- 04 SELLO · DEMOS: productores que quieren firmar con LTGL Records. El formulario llega por Formspree (js/config.js → formspree) -->
+<section class="sec light dm" id="demos" aria-labelledby="dm-t">
+  <div class="wrap dm-grid">
+    <div class="dm-copy">
+      <p class="eyebrow">04 / Sello · Demos</p>
+      <h2 class="h2-xl reveal" id="dm-t">Firmamos ideas, no géneros.</h2>
+      <p class="lead dm-lead reveal">LTGL Records es un sello independiente de Buenos Aires. No nos encasillamos en géneros ni en estilos: si tu música tiene identidad, queremos escucharla.</p>
+      <ul class="dm-genres reveal" aria-label="No elegimos por género: lo que importa es tu sonido">
+        <li>House</li><li>Breaks</li><li>Drum &amp; Bass</li><li>Techno</li><li>Hip hop</li><li>Ambient</li><li class="dm-you">Tu sonido</li>
+      </ul>
+      <ol class="dm-steps">
+        <li class="reveal"><span>01</span><div><h3>Prepará tu demo</h3><p>Hasta 3 temas propios e inéditos, terminados. Si todavía no están masterizados, avisanos.</p></div></li>
+        <li class="reveal"><span>02</span><div><h3>Mandá un link privado</h3><p>SoundCloud privado, Google Drive, Dropbox o WeTransfer, con la descarga habilitada. No adjuntes archivos.</p></div></li>
+        <li class="reveal"><span>03</span><div><h3>Te escuchamos</h3><p>Escuchamos todas las demos y te respondemos por mail en hasta 4 semanas.</p></div></li>
+        <li class="reveal"><span>04</span><div><h3>Lanzamos juntos</h3><p>Si tu música va con el sello, armamos el lanzamiento con vos: contrato claro, master, arte de tapa, salida en las plataformas y difusión. Con estudio y productora propios, el tema también puede tener su sesión filmada y sonar en nuestras fiestas.</p></div></li>
+      </ol>
+    </div>
+    <form class="form dm-form" id="demo-form" action="https://formspree.io/f/mdobbwnl" method="POST">
+      <p class="form-k">Enviá tu demo</p>
+      <p class="body-d">Llega directo al equipo del sello. Los campos con * son obligatorios.</p>
+      <input type="hidden" name="formulario" value="Demo para el sello">
+      <div class="dm-hp" aria-hidden="true"><label>No completar<input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+      <div class="form-grid">
+        <label>Nombre artístico *<input id="d-artista" name="artista" autocomplete="nickname" maxlength="80" required></label>
+        <label>Email *<input id="d-email" name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        <label>Ciudad y país<input id="d-ciudad" name="ciudad" maxlength="80" placeholder="Ciudad, país"></label>
+        <label>Redes<input id="d-redes" name="redes" maxlength="200" placeholder="Instagram o SoundCloud"></label>
+        <label class="full">Link privado a la demo *<input id="d-link" name="link" type="url" inputmode="url" maxlength="400" placeholder="https://soundcloud.com/…/s-…" required aria-describedby="d-link-h"><small id="d-link-h">SoundCloud privado, Google Drive, Dropbox o WeTransfer, con hasta 3 temas.</small></label>
+        <label class="full">Nombre de los temas *<input id="d-temas" name="temas" maxlength="200" placeholder="Tema 1, Tema 2" required></label>
+        <fieldset class="full dm-opts">
+          <legend>Estado de los temas *</legend>
+          <label><input type="radio" name="estado" value="Masterizados" required><span>Masterizados</span></label>
+          <label><input type="radio" name="estado" value="Mezclados, sin master"><span>Mezclados, sin master</span></label>
+        </fieldset>
+        <label class="full">¿Cómo describís tu sonido?<input id="d-sonido" name="sonido" maxlength="160" placeholder="Con tus palabras, sin etiquetas"></label>
+        <label class="full">Contanos de vos y del tema<textarea id="d-mensaje" name="mensaje" rows="4" maxlength="1200" placeholder="Quién sos, de qué va el tema y por qué LTGL Records"></textarea></label>
+        <fieldset class="full dm-opts">
+          <legend>¿Usaste IA generativa? *</legend>
+          <label><input type="radio" name="ia" value="No" required><span>No</span></label>
+          <label><input type="radio" name="ia" value="Sí"><span>Sí</span></label>
+        </fieldset>
+        <label class="full dm-check"><input type="checkbox" name="derechos" value="Sí" required><span>La música es original e inédita, y tengo los derechos de todo lo que suena (samples, voces e instrumentos). *</span></label>
+      </div>
+      <div class="actions">
+        <button class="btn btn-acid" type="submit" id="d-send">Enviar demo</button>
+        <a class="btn btn-line" id="d-mail" href="#demos">Mandarla por mail</a>
+      </div>
+      <p class="form-msg" id="demo-msg" role="status"></p>
+      <p class="dm-privacy">Usamos tus datos solo para escuchar tu demo y responderte.</p>
+    </form>
+    <div class="dm-faq">
+      <h3 class="dm-faq-t">Preguntas frecuentes</h3>
+      <details><summary>¿Qué géneros escuchan?</summary><p>Todos. Firmamos por identidad, no por etiqueta: del hip hop al drum &amp; bass, del ambient al techno, o eso que todavía no tiene nombre.</p></details>
+      <details><summary>¿Enviar una demo tiene costo?</summary><p>No. Mandar tu demo es gratis.</p></details>
+      <details><summary>¿Puedo mandar temas ya publicados?</summary><p>Para firmar buscamos música inédita, que no esté publicada ni firmada con otro sello. Lo que ya publicaste podés sumarlo en tus redes, como referencia.</p></details>
+      <details><summary>¿Y si uso samples o IA?</summary><p>Los samples tienen que ser libres o estar licenciados. Si usaste IA generativa, marcalo en el formulario y contanos en qué parte del tema.</p></details>
+      <details><summary>¿Puedo mandar más de una demo?</summary><p>Sí, siempre con temas nuevos. Mientras esperás la respuesta, no hace falta mandar el mismo tema otra vez.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 05 SESIONES -->
 <section class="sec" id="sesiones">
   <div class="wrap">
     <div class="sec-head sec-head-row">
       <div>
-        <p class="eyebrow">04 / Sesiones &amp; streams</p>
+        <p class="eyebrow">05 / Sesiones &amp; streams</p>
         <h2 class="h2">Mirá los sets completos</h2>
       </div>
       <a class="btn btn-line" href="https://www.youtube.com/@LTGLrecords?sub_confirmation=1" target="_blank" rel="noopener">Suscribite en YouTube</a>
@@ -384,11 +451,11 @@
   </div>
 </section>
 
-<!-- 05 LO QUE HACEMOS -->
+<!-- 06 LO QUE HACEMOS -->
 <section class="sec light" id="servicios">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">05 / Lo que hacemos</p>
+      <p class="eyebrow">06 / Lo que hacemos</p>
       <h2 class="h2">Cuatro áreas, servicios a medida</h2>
     </div>
     <div class="cards-4">
@@ -414,14 +481,15 @@
       </article>
     </div>
     <p class="foot-note">Sin etiquetas: House, Breaks, Techno, Bass Music, Drum &amp; Bass, Hip Hop y World Music conviven en el mismo espacio.</p>
+    <div class="actions"><a class="btn btn-line" href="#tarifas">Ver tarifas ↓</a></div>
   </div>
 </section>
 
-<!-- 06 PRODUCCIONES -->
+<!-- 07 PRODUCCIONES -->
 <section class="sec" id="producciones">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">06 / Producciones</p>
+      <p class="eyebrow">07 / Producciones</p>
       <h2 class="h2">Tres formatos propios</h2>
     </div>
     <div class="cards-3 prod">
@@ -459,12 +527,12 @@
   </div>
 </section>
 
-<!-- 07 TEMPORADA -->
+<!-- 08 TEMPORADA -->
 <section class="sec line-top" id="temporada">
   <div class="wrap">
     <div class="sec-head sec-head-row">
       <div>
-        <p class="eyebrow">07 / Ciclos propios</p>
+        <p class="eyebrow">08 / Ciclos propios</p>
         <h2 class="h2">Temporada 2026</h2>
       </div>
       <p class="lead lead-sm">También en 2026: Streaming Special Showcase con M:Pathy (UK) en enero y Conceptual [Techno] Vol. I con Doom In I en El Quinto Sueño (26/06).</p>
@@ -547,7 +615,7 @@
   </div>
 </section>
 
-<!-- 08 FORMATOS Y EQUIPAMIENTO -->
+<!-- 09 FORMATOS Y EQUIPAMIENTO -->
 <section class="sec line-top" id="formatos">
   <div class="split split-rev">
     <div class="split-media stack-v">
@@ -555,9 +623,9 @@
       <img src="assets/img/formatos-estudio.webp" alt="Dos artistas posando en el estudio LTGL Records" width="960" height="1080" loading="lazy">
     </div>
     <div class="split-text wrap-pad">
-      <p class="eyebrow">08 / Formatos y equipamiento</p>
+      <p class="eyebrow">09 / Formatos y equipamiento</p>
       <h2 class="h2">Paquetes y equipos</h2>
-      <p class="small">Todo el equipamiento se alquila por jornada, con traslado y guardia técnica · También: Voz Pro · Tarifas a pedido. Tocá un paquete para consultar por WhatsApp.</p>
+      <p class="small">Todo el equipamiento se alquila por jornada, con traslado y guardia técnica · También: Voz Pro. Los precios están en <a href="#tarifas">Tarifas</a>. Tocá un paquete para consultar por WhatsApp.</p>
       <div class="packs" id="packs">
         <button class="pack tilt" type="button" data-pack="Podcast / Live Set"><span>01</span><b>Podcast / Live Set</b><em>Hasta 1 h, un estilo. Audio y video 360°, ideal para YouTube y Reels.</em></button>
         <button class="pack tilt" type="button" data-pack="Special Showcase"><span>02</span><b>Special Showcase</b><em>Set de hasta 2 h 30, entrevista íntima con el artista y piezas para redes.</em></button>
@@ -576,12 +644,30 @@
   </div>
 </section>
 
-<!-- 09 MERCH -->
+<!-- 10 TARIFAS: salen de la hoja «Tarifas» de la planilla publicada (js/config.js → tarifas) -->
+<section class="sec line-top" id="tarifas" aria-labelledby="tf-t">
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <div>
+        <p class="eyebrow">10 / Tarifas</p>
+        <h2 class="h2" id="tf-t">Precios de estudio, alquiler y eventos</h2>
+        <p class="lead" id="tf-note">Valores en pesos argentinos.</p>
+      </div>
+      <a class="btn btn-line" id="tf-sheet" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vS2f3nxrpYw_9RG166yiT1nvrMCYkARDwdLt_LdLDiPjhP7an1iqJhADAXQfSeYVDQt4P-KNQqN_ouO/pubhtml?gid=2027001&amp;single=true" target="_blank" rel="noopener">Ver la planilla ↗</a>
+    </div>
+    <div class="filters tf-cats" id="tf-cats" role="group" aria-label="Categorías de tarifas"></div>
+    <p class="small tf-help" id="tf-help" hidden>Tocá un servicio para consultarlo por WhatsApp.</p>
+    <div class="tf-panel" id="tf-panel"><p class="tf-msg">Cargando tarifas…</p></div>
+    <details class="tf-conds" id="tf-conds" hidden><summary>Condiciones</summary><ul></ul></details>
+  </div>
+</section>
+
+<!-- 11 MERCH -->
 <section class="sec light" id="merch">
   <div class="wrap">
     <div class="sec-head sec-head-row">
       <div>
-        <p class="eyebrow">09 / Merch oficial</p>
+        <p class="eyebrow">11 / Merch oficial</p>
         <h2 class="h2">Colección 26/27 y LTGL Studio</h2>
       </div>
       <p class="lead lead-sm">Remeras negras con estampas propias diseñadas por <b>Chummbeat (Garry Peña) de Darry</b>: la colección 2026/27 y la línea LTGL Studio, más baby tees, buzos y gorras.</p>
@@ -715,11 +801,11 @@
   </div>
 </section>
 
-<!-- 10 INSTAGRAM -->
+<!-- 12 INSTAGRAM -->
 <section class="sec" id="instagram">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">10 / Instagram</p>
+      <p class="eyebrow">12 / Instagram</p>
       <h2 class="h2">Seguinos en las dos cuentas</h2>
     </div>
     <div class="ig-profiles">
@@ -746,7 +832,7 @@
   </div>
 </section>
 
-<!-- 11 EQUIPO Y RED -->
+<!-- 13 EQUIPO Y RED -->
 <section class="sec line-top" id="equipo">
   <div class="split">
     <div class="split-media stack-v">
@@ -754,7 +840,7 @@
       <img src="assets/img/red-lrs1-publico.webp" alt="Público en Live Raw Sessions Vol. I" width="1120" height="1080" loading="lazy">
     </div>
     <div class="split-text wrap-pad">
-      <p class="eyebrow">11 / Equipo y red</p>
+      <p class="eyebrow">13 / Equipo y red</p>
       <h2 class="h2">Las personas detrás</h2>
       <ul class="team">
         <li><span>CEO &amp; Dirección</span><b>Laureano González</b> <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">@ltgl___</a></li>
@@ -778,12 +864,12 @@
   </div>
 </section>
 
-<!-- 12 VISIÓN 2027 Y CONTACTO -->
+<!-- 14 VISIÓN 2027 Y CONTACTO -->
 <section class="sec line-top" id="contacto">
   <div class="wrap">
     <div class="contact-grid">
       <div>
-        <p class="eyebrow">12 / Visión 2027 y contacto</p>
+        <p class="eyebrow">14 / Visión 2027 y contacto</p>
         <h2 class="h2">Del estudio a la calle</h2>
         <p class="body-d">El estudio nos queda chico: llevamos las sesiones a un <b>ciclo en vivo</b> que recorre distintos lugares. Para 2027 buscamos alianzas con clubes, bares, marcas, productoras y colectivos.</p>
         <ol class="vrows">
@@ -816,6 +902,7 @@
               <option>Alianza 2027</option>
             </select>
           </label>
+          <p class="small form-hint full" id="f-sello" hidden>Para mandar música al sello, usá el <a href="#demos">formulario de demos</a>: llega directo a quien escucha.</p>
           <label class="full">Mensaje<textarea id="f-mensaje" name="mensaje" rows="4" required></textarea></label>
         </div>
         <div class="actions">
