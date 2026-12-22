@@ -26,15 +26,15 @@ window.LTGL = {
    *  · ficha: la descripción y la tabla de talles que usa la prenda (están en «fichas», más abajo).
    */
   tienda: {
-    'remera-over-summer': { mp: 'https://mpago.la/1fSLEqC', ml: '', precio: '$38.000', talles: [], ficha: 'remera-over' },
-    'remera-over-wash-summer': { mp: 'https://mpago.la/2dNXvFX', ml: '', precio: '$42.000', talles: [], ficha: 'remera-over' },
-    'musculosa-over-summer': { mp: 'https://mpago.la/2RxLMXf', ml: '', precio: '$32.000', talles: [], ficha: 'musculosa-over' },
-    'buzo-over-clasico': { mp: 'https://mpago.la/2Ss59LP', ml: '', precio: '$65.000', talles: [], ficha: 'buzo-over' },
-    'remera-over-clasica': { mp: 'https://mpago.la/2QRCmJN', ml: '', precio: '$38.000', talles: [], ficha: 'remera-over' },
-    'remera-over-clasica-blanca': { mp: 'https://mpago.la/2UzHDU6', ml: '', precio: '$38.000', talles: [], ficha: 'remera-over' },
-    'baby-tee': { mp: 'https://mpago.la/2GoZ1WY', ml: '', precio: '$30.000', talles: [] },
-    'gorra-clasica-negra': { mp: 'https://mpago.la/1JC2VtJ', ml: '', precio: '$25.000', talles: ['Único'] },
-    'gorra-clasica-gris': { mp: 'https://mpago.la/1kEAPto', ml: '', precio: '$25.000', talles: ['Único'] },
+    'remera-over-summer': { mp: 'https://mpago.la/1fSLEqC', ml: 'https://www.mercadolibre.com.ar/up/MLAU6407733201', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'remera-over-wash-summer': { mp: 'https://mpago.la/2dNXvFX', ml: 'https://www.mercadolibre.com.ar/up/MLAU6475848562', precio: '$42.000', talles: [], ficha: 'remera-over' },
+    'musculosa-over-summer': { mp: 'https://mpago.la/2RxLMXf', ml: 'https://www.mercadolibre.com.ar/up/MLAU6408454231', precio: '$32.000', talles: [], ficha: 'musculosa-over' },
+    'buzo-over-clasico': { mp: 'https://mpago.la/2Ss59LP', ml: 'https://www.mercadolibre.com.ar/up/MLAU6408546183', precio: '$65.000', talles: [], ficha: 'buzo-over' },
+    'remera-over-clasica': { mp: 'https://mpago.la/2QRCmJN', ml: 'https://www.mercadolibre.com.ar/up/MLAU6476059624', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'remera-over-clasica-blanca': { mp: 'https://mpago.la/2UzHDU6', ml: 'https://www.mercadolibre.com.ar/up/MLAU6408203405', precio: '$38.000', talles: [], ficha: 'remera-over' },
+    'baby-tee': { mp: 'https://mpago.la/2GoZ1WY', ml: 'https://www.mercadolibre.com.ar/up/MLAU6476640548', precio: '$30.000', talles: [], ficha: 'baby-tee' },
+    'gorra-clasica-negra': { mp: 'https://mpago.la/1JC2VtJ', ml: 'https://articulo.mercadolibre.com.ar/MLA-4365340776', precio: '$25.000', talles: ['Único'] },
+    'gorra-clasica-gris': { mp: 'https://mpago.la/1kEAPto', ml: 'https://articulo.mercadolibre.com.ar/MLA-4365340778', precio: '$25.000', talles: ['Único'] },
   },
 
   /* Fichas de las prendas: la descripción y la tabla de talles (medidas en cm) que se ven en el cuadro de compra.
@@ -72,6 +72,15 @@ window.LTGL = {
         columnas: ['Largo', 'Ancho'],
         filas: { S: [67, 62], M: [70, 64], L: [73, 66], XL: [76, 68] },
         nota: 'Medidas en cm. Pueden variar de 1 a 2 cm porque se toman en el corte de la prenda.',
+      },
+    },
+    'baby-tee': {
+      calce: 'Baby tee de calce ajustado y corto. Antes de elegir, mirá la tabla de talles.',
+      tabla: {
+        dibujo: 'babytee',
+        columnas: ['Largo', 'Ancho'],
+        filas: { S: [44, 40], M: [46, 42], L: [48, 44], XL: [50, 46] },
+        nota: 'Medidas aproximadas en cm. Pueden variar de 1 a 2 cm porque se toman en el corte de la prenda.',
       },
     },
   },
