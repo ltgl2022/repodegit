@@ -414,7 +414,7 @@ function lbClose() {
 document.addEventListener('click', (e) => {
   const z = e.target.closest('.zoom');
   if (!z || z.closest('.rail.was-dragged')) return;
-  const group = z.closest('[data-rail], .feat-media, .stack') || z.parentElement;
+  const group = z.closest('[data-rail], .feat-media, .stack, .nb-media') || z.parentElement;
   const all = $$('.zoom', group);
   const list = all.map((b) => ({ src: b.dataset.zoom, cap: b.dataset.caption || '', alt: $('img', b).alt }));
   lbOpen(list, all.indexOf(z), z);
