@@ -60,6 +60,7 @@
         <li><a href="#sesiones">Sesiones</a></li>
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#temporada">Temporada</a></li>
+        <li><a href="#tarifas">Tarifas</a></li>
         <li><a href="#merch">Merch</a></li>
         <li><a href="#contacto">Contacto</a></li>
         <li class="nav-uni" data-universe-ui><a href="#universo" data-universe aria-label="Universo 3D: recorré el estudio en 3D"><span class="nav-uni-l">Universo </span>3D</a></li>
@@ -78,6 +79,7 @@
     <li><a href="#sesiones">Sesiones</a></li>
     <li><a href="#servicios">Servicios</a></li>
     <li><a href="#temporada">Temporada</a></li>
+    <li><a href="#tarifas">Tarifas</a></li>
     <li><a href="#merch">Merch</a></li>
     <li><a href="#instagram">Instagram</a></li>
     <li><a href="#contacto">Contacto</a></li>
@@ -414,6 +416,7 @@
       </article>
     </div>
     <p class="foot-note">Sin etiquetas: House, Breaks, Techno, Bass Music, Drum &amp; Bass, Hip Hop y World Music conviven en el mismo espacio.</p>
+    <div class="actions"><a class="btn btn-line" href="#tarifas">Ver tarifas ↓</a></div>
   </div>
 </section>
 
@@ -557,7 +560,7 @@
     <div class="split-text wrap-pad">
       <p class="eyebrow">08 / Formatos y equipamiento</p>
       <h2 class="h2">Paquetes y equipos</h2>
-      <p class="small">Todo el equipamiento se alquila por jornada, con traslado y guardia técnica · También: Voz Pro · Tarifas a pedido. Tocá un paquete para consultar por WhatsApp.</p>
+      <p class="small">Todo el equipamiento se alquila por jornada, con traslado y guardia técnica · También: Voz Pro. Los precios están en <a href="#tarifas">Tarifas</a>. Tocá un paquete para consultar por WhatsApp.</p>
       <div class="packs" id="packs">
         <button class="pack tilt" type="button" data-pack="Podcast / Live Set"><span>01</span><b>Podcast / Live Set</b><em>Hasta 1 h, un estilo. Audio y video 360°, ideal para YouTube y Reels.</em></button>
         <button class="pack tilt" type="button" data-pack="Special Showcase"><span>02</span><b>Special Showcase</b><em>Set de hasta 2 h 30, entrevista íntima con el artista y piezas para redes.</em></button>
@@ -576,12 +579,30 @@
   </div>
 </section>
 
-<!-- 09 MERCH -->
+<!-- 09 TARIFAS: salen de la hoja «Tarifas» de la planilla publicada (js/config.js → tarifas) -->
+<section class="sec line-top" id="tarifas" aria-labelledby="tf-t">
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <div>
+        <p class="eyebrow">09 / Tarifas</p>
+        <h2 class="h2" id="tf-t">Precios de estudio, alquiler y eventos</h2>
+        <p class="lead" id="tf-note">Valores en pesos argentinos.</p>
+      </div>
+      <a class="btn btn-line" id="tf-sheet" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vS2f3nxrpYw_9RG166yiT1nvrMCYkARDwdLt_LdLDiPjhP7an1iqJhADAXQfSeYVDQt4P-KNQqN_ouO/pubhtml?gid=2027001&amp;single=true" target="_blank" rel="noopener">Ver la planilla ↗</a>
+    </div>
+    <div class="filters tf-cats" id="tf-cats" role="group" aria-label="Categorías de tarifas"></div>
+    <p class="small tf-help" id="tf-help" hidden>Tocá un servicio para consultarlo por WhatsApp.</p>
+    <div class="tf-panel" id="tf-panel"><p class="tf-msg">Cargando tarifas…</p></div>
+    <details class="tf-conds" id="tf-conds" hidden><summary>Condiciones</summary><ul></ul></details>
+  </div>
+</section>
+
+<!-- 10 MERCH -->
 <section class="sec light" id="merch">
   <div class="wrap">
     <div class="sec-head sec-head-row">
       <div>
-        <p class="eyebrow">09 / Merch oficial</p>
+        <p class="eyebrow">10 / Merch oficial</p>
         <h2 class="h2">Colección 26/27 y LTGL Studio</h2>
       </div>
       <p class="lead lead-sm">Remeras negras con estampas propias diseñadas por <b>Chummbeat (Garry Peña) de Darry</b>: la colección 2026/27 y la línea LTGL Studio, más baby tees, buzos y gorras.</p>
@@ -715,11 +736,11 @@
   </div>
 </section>
 
-<!-- 10 INSTAGRAM -->
+<!-- 11 INSTAGRAM -->
 <section class="sec" id="instagram">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">10 / Instagram</p>
+      <p class="eyebrow">11 / Instagram</p>
       <h2 class="h2">Seguinos en las dos cuentas</h2>
     </div>
     <div class="ig-profiles">
@@ -746,7 +767,7 @@
   </div>
 </section>
 
-<!-- 11 EQUIPO Y RED -->
+<!-- 12 EQUIPO Y RED -->
 <section class="sec line-top" id="equipo">
   <div class="split">
     <div class="split-media stack-v">
@@ -754,7 +775,7 @@
       <img src="assets/img/red-lrs1-publico.webp" alt="Público en Live Raw Sessions Vol. I" width="1120" height="1080" loading="lazy">
     </div>
     <div class="split-text wrap-pad">
-      <p class="eyebrow">11 / Equipo y red</p>
+      <p class="eyebrow">12 / Equipo y red</p>
       <h2 class="h2">Las personas detrás</h2>
       <ul class="team">
         <li><span>CEO &amp; Dirección</span><b>Laureano González</b> <a href="https://www.instagram.com/ltgl___/" target="_blank" rel="noopener">@ltgl___</a></li>
@@ -778,12 +799,12 @@
   </div>
 </section>
 
-<!-- 12 VISIÓN 2027 Y CONTACTO -->
+<!-- 13 VISIÓN 2027 Y CONTACTO -->
 <section class="sec line-top" id="contacto">
   <div class="wrap">
     <div class="contact-grid">
       <div>
-        <p class="eyebrow">12 / Visión 2027 y contacto</p>
+        <p class="eyebrow">13 / Visión 2027 y contacto</p>
         <h2 class="h2">Del estudio a la calle</h2>
         <p class="body-d">El estudio nos queda chico: llevamos las sesiones a un <b>ciclo en vivo</b> que recorre distintos lugares. Para 2027 buscamos alianzas con clubes, bares, marcas, productoras y colectivos.</p>
         <ol class="vrows">

@@ -86,6 +86,15 @@ window.LTGL = {
   },
 
   // Formspree: el mismo formulario que ya usaba la web
+  /* Tarifas: la sección «09 / Tarifas» lee la hoja «Tarifas» de la planilla de precios, publicada en la web
+   *  (Archivo › Compartir › Publicar en la Web, solo esa hoja). Al cambiar un precio en la planilla,
+   *  la web lo muestra solo, en unos 5 minutos.
+   *  · csv: el link de la hoja publicada en formato CSV.
+   *  · respaldo: copia local que se muestra si Google no responde (se renueva al volver a publicar la web). */
+  tarifas: {
+    csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS2f3nxrpYw_9RG166yiT1nvrMCYkARDwdLt_LdLDiPjhP7an1iqJhADAXQfSeYVDQt4P-KNQqN_ouO/pub?gid=2027001&single=true&output=csv',
+    respaldo: 'assets/data/tarifas.csv',
+  },
   formspree: 'https://formspree.io/f/mdobbwnl',
 
   // Reproductores embebidos

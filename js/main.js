@@ -383,6 +383,148 @@ new IntersectionObserver(([e], obs) => {
   if (e.isIntersecting) { mountEmbeds('spotify'); obs.disconnect(); }
 }, { rootMargin: '600px 0px' }).observe($('#escucha'));
 
+/* ---------- tarifas: salen de la hoja «Tarifas» publicada de la planilla de precios ---------- */
+const tfSec = $('#tarifas');
+if (tfSec) {
+  const T = C.tarifas || {};
+  const wa = (C.links || {}).whatsapp || '';
+  // CSV con comillas, comas y saltos de línea dentro de las celdas
+  const parseCSV = (text) => {
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch !== '"') cell += ch;
+        else if (text[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = false;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.map((r) => r.map((c) => c.trim()));
+  };
+  // La hoja: títulos de sección «01 · Nombre», la fila «Servicio | Qué incluye | Unidad | Precio»,
+  // un servicio por fila, subtítulos con texto solo en la primera columna y, al final, «Condiciones», una por fila.
+  const toData = (rows) => {
+    const data = { note: '', cats: [], conds: [] };
+    let cat = null, conds = false;
+    rows.forEach(([a = '', b = '', c = '', d = '']) => {
+      if (!a && !b && !c && !d) return;
+      const sec = !b && !c && !d && a.match(/^\d{1,2}\s*·\s*(.+)$/);
+      if (sec) {
+        conds = /^condiciones/i.test(sec[1]);
+        cat = conds ? null : { title: sec[1], groups: [{ sub: '', items: [] }] };
+        if (cat) data.cats.push(cat);
+      } else if (conds) {
+        if (a) data.conds.push(a);
+      } else if (!cat) {
+        if (/pesos/i.test(a)) data.note = a;
+      } else if (a === 'Servicio' && d === 'Precio') {
+        // encabezado de la tabla
+      } else if (a && !b && !c && !d) {
+        cat.groups.push({ sub: a, items: [] });
+      } else if (a) {
+        cat.groups[cat.groups.length - 1].items.push({ name: a, desc: b, unit: c, price: d });
+      }
+    });
+    data.cats.forEach((k) => { k.groups = k.groups.filter((g) => g.items.length); });
+    data.cats = data.cats.filter((k) => k.groups.length);
+    return data;
+  };
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  };
+  const row = (it) => {
+    const r = el(wa ? 'a' : 'div', 'tf-row');
+    if (wa) {
+      r.href = `${wa}?text=${encodeURIComponent(`Hola LTGL Records! Quiero consultar por «${it.name}».`)}`;
+      r.target = '_blank';
+      r.rel = 'noopener';
+      r.setAttribute('aria-label', `${it.name}: ${it.price}${it.unit ? ', ' + it.unit.toLowerCase() : ''}. Consultar por WhatsApp`);
+    }
+    const main = el('span', 'tf-main');
+    main.appendChild(el('span', 'tf-name', it.name));
+    if (it.desc) main.appendChild(el('span', 'tf-desc', it.desc));
+    r.append(main, el('span', 'tf-unit', it.unit), el('span', 'tf-price', it.price));
+    if (wa) { const go = el('span', 'tf-go', '↗'); go.setAttribute('aria-hidden', 'true'); r.appendChild(go); }
+    return r;
+  };
+  const render = (data) => {
+    if (data.note) $('#tf-note').textContent = data.note.split('. ')[0].replace(/\.?$/, '.');
+    const cats = $('#tf-cats');
+    const panel = $('#tf-panel');
+    const show = (i) => {
+      const k = data.cats[i];
+      const frag = document.createDocumentFragment();
+      frag.appendChild(el('h3', 'tf-title', k.title));
+      k.groups.forEach((g) => {
+        if (g.sub) frag.appendChild(el('p', 'tf-sub', g.sub));
+        g.items.forEach((it) => frag.appendChild(row(it)));
+      });
+      panel.replaceChildren(frag);
+    };
+    cats.replaceChildren(...data.cats.map((k, i) => {
+      const b = el('button', 'filter' + (i ? '' : ' is-on'), k.title.split(':')[0]);
+      b.type = 'button';
+      b.dataset.i = i;
+      b.setAttribute('aria-pressed', String(!i));
+      return b;
+    }));
+    cats.addEventListener('click', (e) => {
+      const b = e.target.closest('.filter');
+      if (!b) return;
+      $$('.filter', cats).forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+      show(+b.dataset.i);
+    });
+    show(0);
+    $('#tf-help').hidden = !wa;
+    const cd = $('#tf-conds');
+    if (data.conds.length) {
+      $('ul', cd).replaceChildren(...data.conds.map((t) => el('li', '', t)));
+      cd.hidden = false;
+    }
+  };
+  // primero la planilla publicada; si Google no responde, la copia local
+  const get = async (url, ms) => {
+    const ctl = 'AbortController' in window ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(url, ctl ? { signal: ctl.signal } : {});
+      if (!r.ok) return null;
+      const data = toData(parseCSV(await r.text()));
+      return data.cats.length ? data : null;
+    } catch (e) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+  let started = false;
+  const load = async () => {
+    if (started) return;
+    started = true;
+    let data = T.csv ? await get(T.csv, 8000) : null;
+    tfSec.dataset.from = data ? 'planilla' : 'respaldo';
+    if (!data && T.respaldo) data = await get(T.respaldo, 8000);
+    if (data) render(data);
+    else $('#tf-panel').replaceChildren(el('p', 'tf-msg', 'No pudimos cargar las tarifas. Miralas en la planilla.'));
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: '1200px 0px' });
+    io.observe(tfSec);
+  } else load();
+}
+
 /* ---------- visor de fotos ---------- */
 const lb = $('#lightbox');
 const lbImg = $('#lb-img');

@@ -13,7 +13,8 @@ Se publica con GitHub Pages desde `main`; el dominio `ltglrecords.com` (archivo 
 - **Escuchá**: Spotify (artista y playlist), SoundCloud (perfil y KURA) y YouTube (últimas subidas del canal).
 - **Sesiones**: grilla de videos con filtros por género y ciclo. El reproductor queda abajo y sigue sonando mientras se navega.
 - Galerías arrastrables con visor de fotos, merch en un carrusel 3D, tarjetas con relieve al pasar el mouse.
-- **Merch y tienda online** (sección 09): los mockups finales en un carrusel 3D junto a fotos de gente usando el merch, y la tienda: cada prenda con su botón «Comprar». El botón abre un cuadro con el pago por Mercado Pago (se abre en otra pestaña) o la compra en Mercado Libre y, después, los accesos para mandar el comprobante y coordinar la entrega por WhatsApp, mail o Instagram; el mensaje ya lleva la prenda y el talle. Las remeras over, la musculosa, el buzo y la baby tee (por ahora con una tabla de referencia) muestran su tabla de talles con el dibujo de dónde se mide (al elegir un talle se marcan sus medidas), y las remeras, además, su descripción. En el Universo 3D, la silla muestra todos los mockups y tiene «Comprar merch».
+- **Tarifas** (sección 09): los precios de estudio, producción, clases, paquetes, alquiler de equipos, eventos y logística, por categoría, con las condiciones al final. Salen de la hoja «Tarifas» de la planilla de precios (ver «Tarifas» más abajo). Cada servicio abre WhatsApp con el mensaje listo para consultarlo, y «Ver la planilla» abre la hoja publicada. Al menú se sumó «Tarifas», y desde Servicios y Paquetes se llega con un enlace.
+- **Merch y tienda online** (sección 10): los mockups finales en un carrusel 3D junto a fotos de gente usando el merch, y la tienda: cada prenda con su botón «Comprar». El botón abre un cuadro con el pago por Mercado Pago (se abre en otra pestaña) o la compra en Mercado Libre y, después, los accesos para mandar el comprobante y coordinar la entrega por WhatsApp, mail o Instagram; el mensaje ya lleva la prenda y el talle. Las remeras over, la musculosa, el buzo y la baby tee (por ahora con una tabla de referencia) muestran su tabla de talles con el dibujo de dónde se mide (al elegir un talle se marcan sus medidas), y las remeras, además, su descripción. En el Universo 3D, la silla muestra todos los mockups y tiene «Comprar merch».
 - **Instagram**: las dos cuentas (@ltgl___ y @ltgl.records) y un feed en vivo opcional.
 - Formulario (Formspree), envío por WhatsApp y mapa del estudio.
 - Si el navegador no tiene WebGL se muestra el video original del logo (`assets/intro-ltgl.mp4`). Con "reducir movimiento" activado, nada se anima solo.
@@ -26,9 +27,23 @@ Casi todo lo que cambia seguido está en **`js/config.js`**:
 - `embeds`: links de Spotify, SoundCloud y YouTube.
 - `links` y `formspree`.
 - `tienda`: para cada prenda, `mp` (el link de pago de Mercado Pago: en la app, Cobrar › Link de pago, con el nombre y el precio), `ml` (opcional, el link de la publicación en Mercado Libre: suma «Comprala en Mercado Libre» al cuadro de compra), `precio` (opcional, se muestra en la tarjeta) y `talles` (opcional, por ejemplo `['S', 'M', 'L', 'XL']`). Mientras una prenda no tenga link, su botón ofrece consultarla por mensaje. Si cambia el precio, se crea un link nuevo en Mercado Pago y se pega acá. Con `ficha` la prenda usa una de las `fichas`: la descripción (por secciones), la frase de calce y la tabla de talles en cm, con su dibujo (`remera`, `musculosa`, `babytee` o `buzo`). Si cambia el precio, hay que cambiarlo también en la publicación de Mercado Libre. Si la prenda tiene tabla y `talles` está vacío, los talles salen de la tabla.
+- `tarifas`: de dónde salen los precios de la sección Tarifas (ver abajo).
 - `estudio3d`: los textos del Universo LTGL (nombre de cada lugar, título, frase y a qué sección lleva «Ver sección completa»). El contenido de cada panel sale de las secciones de la web, así que se actualiza solo.
 
 Los textos están en `index.html`, los estilos en `css/site.css` y las interacciones en `js/main.js`.
+
+## Tarifas
+
+Los precios se cambian en la planilla «Equipamiento, Prestaciones & Servicios | LTGL Records 2026», hoja **Tarifas**, no en el código. Esa hoja (solo esa) está publicada en la web (Archivo › Compartir › Publicar en la Web, con «Volver a publicar automáticamente» activado), y la sección la lee de ahí: un cambio en la planilla se ve en la web en unos 5 minutos. La hoja «Referencias de mercado» es interna y no se publica.
+
+Para que la web la entienda, la hoja sigue estas reglas:
+
+- Cada categoría empieza con una fila «NN · Nombre: detalle» (por ejemplo «05 · Alquiler: equipos por jornada»). El botón de la categoría muestra lo que va antes de los dos puntos y el título, la frase completa.
+- Debajo va la fila «Servicio | Qué incluye | Unidad | Precio» y un servicio por fila. Una fila con texto solo en la primera columna es un subtítulo (como «Equipos sueltos»).
+- La última categoría es «Condiciones»: una condición por fila, en la primera columna.
+- La primera frase de la nota de arriba («Precios en pesos argentinos, …») se muestra bajo el título de la sección.
+
+Si Google no responde, la web muestra la copia `assets/data/tarifas.csv`. Conviene renovarla cada tanto: en la planilla, con la hoja Tarifas abierta, Archivo › Descargar › Valores separados por comas (.csv), y reemplazar ese archivo. Si se deja de publicar la hoja, la web sigue mostrando esa copia.
 
 ## Instagram en vivo (opcional)
 

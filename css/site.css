@@ -97,12 +97,12 @@ button { font: inherit; color: inherit; }
 .nav { position: fixed; inset: 0 0 auto; z-index: 60; transition: background .3s, border-color .3s; border-bottom: 1px solid transparent; }
 .nav.is-solid { background: rgba(14, 14, 16, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--line); }
 .nav-inner { max-width: 1440px; margin: 0 auto; padding: 10px var(--pad); display: flex; align-items: center; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; flex-shrink: 0; }
 .brand img:first-child { width: 30px; height: auto; }
 .brand img:last-child { width: 88px; height: auto; }
 .nav nav { margin-left: auto; }
 .nav-links { display: flex; gap: 4px 22px; font: 400 12px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
-.nav-links a { display: block; padding: 14px 0; text-decoration: none; position: relative; }
+.nav-links a { display: block; padding: 14px 0; text-decoration: none; position: relative; white-space: nowrap; }
 .nav-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: var(--acid); transform: scaleX(0); transition: transform .3s var(--ease); transform-origin: left; }
 .nav-links a:hover::after, .nav-links a.is-on::after { transform: scaleX(1); }
 .nav-links a.is-on { color: var(--acid); }
@@ -117,7 +117,12 @@ button { font: inherit; color: inherit; }
 .mobile-menu ul a { display: block; padding: 12px 0; font: 700 clamp(26px, 7vw, 40px)/1.1 var(--f-head); letter-spacing: -.02em; text-decoration: none; }
 .mobile-social { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 28px; font: 400 13px var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--acid); }
 .mobile-social a { padding: 8px 0; }
-@media (max-width: 1239px) { .nav-uni-l { display: none; } }
+/* con todos los links (Tarifas incluido), «Universo» entra desde 1280 px; más angosto se acortan los espacios hasta pasar al menú */
+@media (max-width: 1279px) {
+  .nav-uni-l { display: none; }
+  .nav-inner { gap: 20px; }
+  .nav-links { column-gap: 16px; letter-spacing: .06em; }
+}
 @media (max-width: 1100px) {
   .nav nav { display: none; }
   .nav-cta { margin-left: auto; }
@@ -731,6 +736,35 @@ html.in-universe .player { z-index: 85; left: 20px; right: auto; }
 .nb-copy .body-d { max-width: 560px; margin-top: 16px; color: var(--mut); }
 .nb-sub { margin-top: 14px; max-width: 560px; font: 600 clamp(19px, 1.9vw, 26px)/1.25 var(--f-head); letter-spacing: -.01em; color: var(--acid); }
 .nb-copy .lead { margin-top: 22px; }
+/* ---------- Tarifas (salen de la planilla publicada) ---------- */
+.tf-cats { margin-bottom: 6px; }
+.tf-panel { min-height: 240px; }
+.tf-title { margin: 26px 0 4px; font: 600 13px/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--acid); }
+.tf-sub { margin: 26px 0 0; padding-bottom: 10px; border-bottom: 2px solid var(--line2); font: 600 12px/1.4 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mut3); }
+.tf-row { display: grid; grid-template-columns: minmax(0, 1fr) 170px 130px 20px; gap: 6px 24px; align-items: center; padding: 16px 6px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; transition: background .2s; }
+a.tf-row:hover, a.tf-row:focus-visible { background: rgba(198, 244, 50, .06); }
+.tf-main { display: block; min-width: 0; }
+.tf-name { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.tf-desc { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.45; color: var(--mut2); }
+.tf-unit { font: 400 12px/1.35 var(--f-mono); letter-spacing: .04em; color: var(--mut3); }
+.tf-price { font: 700 18px/1.2 var(--f-mono); text-align: right; white-space: nowrap; color: var(--ink); }
+.tf-go { color: var(--mut3); transition: transform .3s var(--ease), color .2s; }
+a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
+.tf-msg { padding: 30px 0; font: 400 13px var(--f-mono); letter-spacing: .06em; color: var(--mut3); }
+.tf-help { margin: 14px 0 0; }
+.tf-conds { margin-top: 30px; border: 2px solid var(--line2); }
+.tf-conds summary { padding: 16px 20px; cursor: pointer; font: 600 13px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+.tf-conds summary:hover { color: var(--acid); }
+.tf-conds ul { margin: 0; padding: 0 20px 18px 40px; color: var(--mut2); }
+.tf-conds li { list-style: disc; margin-top: 8px; line-height: 1.5; }
+@media (max-width: 700px) {
+  .tf-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'main main' 'unit price'; padding: 14px 2px; }
+  .tf-main { grid-area: main; }
+  .tf-unit { grid-area: unit; }
+  .tf-price { grid-area: price; font-size: 17px; }
+  .tf-go { display: none; }
+}
+
 /* la noisebox: una foto grande y cuatro chicas; abajo, los dos micrófonos con su nombre */
 .nb-media { display: grid; gap: 10px; }
 .nb-mosaic { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; aspect-ratio: 2 / 1; }
