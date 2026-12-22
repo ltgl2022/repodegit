@@ -530,12 +530,14 @@ if (buy && typeof buy.showModal === 'function') {
       vb: '-24 0 488 420',
       parts: [['tee', 'M176 28L82 56L10 146L58 188L84 166L84 396L356 396L356 166L382 188L430 146L358 56L264 28C252 56 188 56 176 28Z'], ...NECK,
         ['seam', 'M86 384L354 384'], ['seam', 'M16.6 138.5L64.6 180.5'], ['seam', 'M423.4 138.5L375.4 180.5'], ['seam', 'M82 56Q92 112 84 166'], ['seam', 'M358 56Q348 112 356 166']],
+      logo: [280, 84, 34],
       ms: { largo: [184, 32, 184, 392, 184, 318, 0], ancho: [88, 206, 352, 206, 272, 206, 0], manga: [372, 45, 444, 135, 408, 90, 51.3] },
     },
     musculosa: {
       vb: '-24 0 488 420',
       parts: [['tee', 'M176 28L100 46C112 110 110 176 84 214L84 396L356 396L356 214C330 176 328 110 340 46L264 28C252 56 188 56 176 28Z'], ...NECK,
         ['seam', 'M86 384L354 384'], ['seam', 'M110 50C121 112 119 178 95 216'], ['seam', 'M330 50C319 112 321 178 345 216']],
+      logo: [278, 88, 34],
       ms: { largo: [184, 32, 184, 392, 184, 318, 0], ancho: [88, 236, 352, 236, 272, 236, 0] },
     },
     buzo: {
@@ -544,6 +546,7 @@ if (buy && typeof buy.showModal === 'function') {
         ['tee', 'M176 46L66 74L-6 318L44 334L60 176L60 396L380 396L380 176L396 334L446 318L374 74L264 46C250 64 232 82 220 86C208 82 190 64 176 46Z'],
         ['seam', 'M0.8 295L46.4 310'], ['seam', 'M439.2 295L393.6 310'], ['seam', 'M62 366L378 366'], ['seam', 'M150 236L290 236L314 326L126 326Z'],
         ['seam', 'M66 74Q74 126 60 176'], ['seam', 'M374 74Q366 126 380 176'], ['cord', 'M208 84L206 142M232 84L234 142']],
+      logo: [284, 100, 34],
       ms: { largo: [184, 50, 184, 392, 184, 352, 0], ancho: [64, 196, 376, 196, 296, 196, 0] },
     },
   };
@@ -562,6 +565,11 @@ if (buy && typeof buy.showModal === 'function') {
     const keys = cols.map((c) => String(c).toLowerCase());
     let out = '';
     d.parts.forEach(([cls, path]) => { out += `<path class="${cls}" d="${path}"/>`; });
+    // el isotipo de LTGL en el pecho, como en las prendas
+    if (d.logo) {
+      const [lx, ly, lw] = d.logo;
+      out += `<image class="tee-logo" href="assets/brand/isotipo-claro.svg" x="${lx}" y="${ly}" width="${lw}" height="${(lw * 600 / 587).toFixed(1)}"/>`;
+    }
     Object.keys(d.ms).filter((k) => keys.includes(k)).forEach((k) => {
       const [x1, y1, x2, y2, cx, cy, rot] = d.ms[k];
       out += `<path class="ms" d="${arrowPath(x1, y1, x2, y2)}"/><g class="pill" data-col="${k}" transform="translate(${cx} ${cy}) rotate(${rot})"><rect y="-15" height="30" rx="2"/><text text-anchor="middle" dominant-baseline="central" y="1"></text></g>`;
