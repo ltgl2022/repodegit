@@ -521,8 +521,9 @@ $$('[data-link]').forEach((a) => {
 if (fxSec && C.fechas && C.fechas.csv) {
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-  const LIMIT = 6; // próximas a la vista; con más, el resto queda detrás de «Ver todas»
-  const LIMIT_PAST = 5; // realizadas a la vista
+  const LIMIT = 3; // próximas a la vista; con más, el resto queda detrás de «Ver más»
+  const LIMIT_PAST = 2; // realizadas a la vista: las dos últimas; el resto de la temporada, detrás de «Ver más»
+  const LIMIT_WIDE = 6; // realizadas a la vista con una búsqueda o un ciclo elegido
   const mk = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -644,12 +645,13 @@ if (fxSec && C.fechas && C.fechas.csv) {
     a.append(t, main, cta);
     return a;
   };
-  // una lista, con el mes como título cuando abarca más de uno
+  // una lista, con el mes como título cuando se ven más de tres fechas de más de un mes (con dos o tres, la fecha de cada una alcanza)
   const fill = (list, ev, limit) => {
-    const months = new Set(ev.map((e) => e.date.getFullYear() * 12 + e.date.getMonth()));
+    const shown = ev.slice(0, limit);
+    const months = new Set(shown.length > 3 ? shown.map((e) => e.date.getFullYear() * 12 + e.date.getMonth()) : []);
     const frag = document.createDocumentFragment();
     let last = null;
-    ev.slice(0, limit).forEach((e) => {
+    shown.forEach((e) => {
       const k = e.date.getFullYear() * 12 + e.date.getMonth();
       if (months.size > 1 && k !== last) {
         const h = mk('p', 'fx-month', `${MESES[e.date.getMonth()]} ${e.date.getFullYear()}`);
@@ -705,16 +707,19 @@ if (fxSec && C.fechas && C.fechas.csv) {
     let cycle = null; // un ciclo elegido desde «Formatos y ciclos»: { label, formats }
     const open = { up: false, past: false };
     const pick = (ev) => ev.filter((e) => (!filter || (filter === 'artista' ? e.ltgl : e.de === filter)) && (!cycle || cycle.formats.includes(norm(e.formato))) && sxMatch(e.hay, query));
+    // «Ver más» abre la lista entera y «Ver menos» la vuelve a achicar
     const block = (b, key, ev, more, limit = LIMIT) => {
       fill($('.fx-list', b), ev, open[key] ? ev.length : limit);
       const m = $('.fx-more', b);
-      m.hidden = open[key] || ev.length <= limit;
-      $('button', m).textContent = more(ev.length);
+      m.hidden = ev.length <= limit;
+      const btn = $('button', m);
+      btn.textContent = open[key] ? 'Ver menos ↑' : more(ev.length - limit);
+      btn.setAttribute('aria-expanded', String(open[key]));
     };
     const render = () => {
       const up = pick(upcoming);
       upB.hidden = !up.length;
-      block(upB, 'up', up, (n) => `Ver las ${n} próximas fechas`);
+      block(upB, 'up', up, (n) => `Ver más próximas (+${n})`);
       $('#fx-up-sum').textContent = summary(up);
       // con una búsqueda o un ciclo, las realizadas de todas las temporadas; si no, las de la temporada elegida
       const wide = !!(query || cycle);
@@ -731,7 +736,8 @@ if (fxSec && C.fechas && C.fechas.csv) {
         : year
           ? 'No hay fechas de este tipo en esa temporada.'
           : `La temporada ${thisYear} recién empieza: las fechas que vayan pasando quedan acá. Las anteriores están en el historial.`;
-      block(pastB, 'past', ev, (n) => (wide ? `Ver las ${n} fechas` : `Ver las ${n} fechas de ${year}`), LIMIT_PAST);
+      // con una búsqueda o un ciclo elegido se ven más de entrada: es lo que se pidió ver
+      block(pastB, 'past', ev, (n) => (wide ? `Ver más (+${n})` : `Ver más fechas de ${year} (+${n})`), wide ? LIMIT_WIDE : LIMIT_PAST);
       const cyBtn = $('#fx-cycle');
       cyBtn.hidden = !cycle;
       if (cycle) $('b', cyBtn).textContent = cycle.label;
@@ -776,10 +782,15 @@ if (fxSec && C.fechas && C.fechas.csv) {
     $('#fx-cycle').addEventListener('click', () => { cycle = null; open.up = open.past = false; render(); qIn.focus(); });
     [['up', upB], ['past', pastB]].forEach(([key, b]) => {
       $('.fx-more button', b).addEventListener('click', () => {
-        open[key] = true;
+        open[key] = !open[key];
         render();
-        const first = $$('.fx-item', b)[key === 'past' ? LIMIT_PAST : LIMIT];
-        if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+        if (open[key]) {
+          const first = $$('.fx-item', b)[key === 'past' ? (query || cycle ? LIMIT_WIDE : LIMIT_PAST) : LIMIT];
+          if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+        } else if (b.getBoundingClientRect().top < 0) {
+          // al achicar, que la lista no quede fuera de la pantalla
+          b.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }
       });
     });
     render();
@@ -791,6 +802,8 @@ if (fxSec && C.fechas && C.fechas.csv) {
     const next = upcoming[0];
     const hn = $('#hero-next');
     if (hn && next) {
+      // de quién es: LTGL (el artista) o LTGL Records (el sello y la productora), como en la agenda
+      $('#hero-next-who').textContent = next.de === 'sello' ? 'LTGL Records' : 'LTGL';
       $('#hero-next-t').textContent = [soon(next.date) || short(next.date), next.evento, next.lugar].filter(Boolean).join(' · ');
       hn.hidden = false;
     }
