@@ -1076,7 +1076,10 @@ a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
 .fx-cycle b { font-weight: 600; }
 .fx-cycle:hover { background: rgba(198, 244, 50, .22); }
 .fx-cycle[hidden] { display: none; }
-.fx-notify { flex: none; }
+.fx-notify { display: grid; justify-items: start; gap: 8px; }
+.fx-notify-k { margin: 0; font: 400 12px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut3); }
+.fx-notify-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-link][hidden] { display: none !important; }
 
 /* ---------- reseñas reales de Google y comunidad ---------- */
 .rv { margin-top: clamp(56px, 6vw, 88px); }
@@ -1207,14 +1210,6 @@ a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
   .stack-v { grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stack-v img { height: 230px; }
 }
-/* demos: en el celu el formulario se abre con un botón; en la compu se ve siempre */
-.dm-open { display: none; grid-area: form; }
-@media (max-width: 760px) {
-  .dm-open { display: flex; }
-  .dm-grid { grid-template-areas: 'copy' 'open' 'form' 'faq'; }
-  .dm-open { grid-area: open; }
-  .dm-form:not(.is-open) { display: none; }
-}
 /* Universo 3D · la barra: los ciclos con sus fechas y sets */
 .rp-cycles { margin: 4px 0 6px; border-top: 1px solid var(--line); }
 .rp-cycles li { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -1223,3 +1218,10 @@ a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
 .rp-cycles em { font: 400 12px var(--f-mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--acid); }
 .room-pbody .cy-quote { margin: 16px 0 4px; }
 .room-pbody .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* Universo 3D · el buzón de demos: el formulario de la web, a una columna */
+.rp-dm-slot { margin-top: 18px; }
+.rp-dm-slot:empty { display: none; }
+.room-pbody .dm-form { padding: 18px; }
+.room-pbody .form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.room-pbody .dm-form .actions { margin-top: 18px; }

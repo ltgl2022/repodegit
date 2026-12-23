@@ -13,8 +13,9 @@ window.LTGL = {
     soundcloud: 'https://soundcloud.com/laureano-gonzalez-lohmann',
     facebook: 'https://www.facebook.com/LTGLrecords/',
     maps: 'https://maps.app.goo.gl/fUDKB1h7j7ADDGUd9',
-    // botón «Avisame de las próximas fechas»: si armás un canal o comunidad de WhatsApp, poné acá su link
-    avisos: 'https://wa.me/5491173632176?text=Hola%20LTGL%20Records!%20Quiero%20que%20me%20avisen%20de%20las%20pr%C3%B3ximas%20fechas.',
+    // comunidades: el grupo de WhatsApp y el canal de difusión de Instagram (LTGL News); salen en Fechas («Avisame de las próximas fechas»), en Contacto y en el menú
+    comunidadWhatsapp: 'https://chat.whatsapp.com/GGV87rS18H94y54q2Rtl48',
+    comunidadInstagram: 'https://www.instagram.com/channel/Aba7q9nrSdHtI-0g/',
   },
 
   /*

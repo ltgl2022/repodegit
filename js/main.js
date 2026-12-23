@@ -390,6 +390,9 @@ function closeUniverse(restoreFocus = true) {
   if (logoPending) { logoPending = false; loadLogo(); }
   requestAnimationFrame(pulse);
   uniTimer = setTimeout(() => { if (!uniOpen) uni.hidden = true; }, reduced ? 0 : 360);
+  // el formulario de demos se muda al panel del buzón mientras se recorre el 3D: al salir vuelve a su lugar
+  const dg = $('#demos .dm-grid');
+  if (dform && dg && dform.parentNode !== dg) dg.insertBefore(dform, $('.dm-faq', dg));
   const r = uniReturn;
   uniReturn = null;
   if (restoreFocus && r && r.isConnected) r.focus({ preventScroll: true });
@@ -400,7 +403,6 @@ function leaveUniverse(sel) {
   if (sel) {
     history.replaceState(null, '', sel);
     closeUniverse(false);
-    if (sel === '#demo-form') setDemoForm(true);
     const t = document.querySelector(sel);
     if (t) t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   } else if (history.state && history.state.ltglUniverse) {
@@ -510,8 +512,12 @@ const fetchText = async (url, ms) => {
 
 /* ---------- próximas fechas: salen de la hoja «Fechas»; sin fechas por venir no aparece nada ---------- */
 const fxSec = $('#fechas');
-const fxNotify = $('#fx-notify');
-if (fxNotify && C.links && C.links.avisos) fxNotify.href = C.links.avisos;
+// comunidades (WhatsApp y el canal de Instagram): los links salen de la configuración; si uno queda vacío, no se muestra
+$$('[data-link]').forEach((a) => {
+  const u = (C.links || {})[a.dataset.link];
+  if (u) a.href = u;
+  else if (u === '') a.hidden = true;
+});
 if (fxSec && C.fechas && C.fechas.csv) {
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -1444,29 +1450,6 @@ if (fSello && fMotivo) {
 }
 
 /* ---------- demos del sello: llegan por Formspree, como el formulario de contacto ---------- */
-// en el celu el formulario de demos arranca cerrado, detrás de un botón (en la compu se ve siempre)
-const dmOpen = $('.dm-open');
-function setDemoForm(open) {
-  const f = $('#demo-form');
-  if (!f || !dmOpen) return;
-  f.classList.toggle('is-open', open);
-  dmOpen.setAttribute('aria-expanded', String(open));
-  dmOpen.textContent = open ? 'Cerrar el formulario ↑' : 'Enviá tu demo ↓';
-}
-if (dmOpen) {
-  dmOpen.addEventListener('click', () => {
-    const open = !$('#demo-form').classList.contains('is-open');
-    setDemoForm(open);
-    if (open) {
-      $('#demo-form').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-      const first = $('#d-artista');
-      if (first) first.focus({ preventScroll: true });
-    }
-  });
-  // un enlace a #demo-form (desde el Universo 3D o de afuera) lo abre
-  if (location.hash === '#demo-form') setDemoForm(true);
-  window.addEventListener('hashchange', () => { if (location.hash === '#demo-form') setDemoForm(true); });
-}
 const dform = $('#demo-form');
 if (dform) {
   dform.noValidate = true; // primero se completa el https:// del link y después se valida
