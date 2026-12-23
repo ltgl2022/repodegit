@@ -50,7 +50,7 @@ Si Google no responde, la web muestra la copia `assets/data/tarifas.csv`. Convie
 
 ## Fechas
 
-Las fechas se cargan en la planilla «Equipamiento, Prestaciones & Servicios | LTGL Records 2026», hoja **Fechas**, una por fila. La hoja tiene que estar publicada en la web junto con Tarifas (Archivo › Compartir › Publicar en la Web › Contenido publicado y configuración: «Tarifas» y «Fechas»).
+Las fechas se cargan en la planilla «Equipamiento, Prestaciones & Servicios | LTGL Records 2026», hoja **Fechas**, una por fila. La web no lee esa hoja sino **Fechas web**, que se llena sola con las filas tildadas en «Publicar» y sin la nota interna: es la que está publicada en la web junto con Tarifas (Archivo › Compartir › Publicar en la Web › Contenido publicado y configuración: «Tarifas» y «Fechas web»). Así, las fechas sin tildar y la nota interna no quedan en el archivo público. «Fechas web» no se edita.
 
 - **Fecha** (dd/mm/aaaa) y **Evento** son obligatorios; **Publicar** tiene que estar tildado para que la fecha se vea. Sin tildar, se puede cargar una fecha antes de anunciarla o mientras falta confirmarla.
 - **De**: «LTGL Records» para la productora (fiestas, sesiones, streams, LTGL Sessions, colabs) o «LTGL» para las fechas como artista, solo o de invitado.
