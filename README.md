@@ -13,6 +13,7 @@ Se publica con GitHub Pages desde `main`; el dominio `ltglrecords.com` (archivo 
 - **Escuchá**: Spotify (artista y playlist), SoundCloud (perfil y KURA) y YouTube (últimas subidas del canal).
 - **Sesiones**: grilla de videos con filtros por género y ciclo. El reproductor queda abajo y sigue sonando mientras se navega.
 - Galerías arrastrables con visor de fotos, merch en un carrusel 3D, tarjetas con relieve al pasar el mouse.
+- **Fechas** (arriba de todo, sin número): la agenda de LTGL Records (fiestas, sesiones, streams, LTGL Sessions y colabs) y de LTGL como artista. Arriba van las próximas y abajo las realizadas de la temporada, tachadas y marcadas «Finalizada», con su link al set; las de años anteriores quedan en el historial, con un botón por año. Cada 1 de enero la temporada arranca de cero. La sección aparece si hay alguna fecha publicada; con las próximas aparecen además el aviso «Próxima fecha» en el inicio y las próximas con LTGL en cabina en la sección del artista. Cada lista se agrupa por mes y muestra 6 fechas, con el resto detrás de «Ver todas»; se filtra entre LTGL Records y LTGL. Las próximas tienen su botón (entradas, info o el stream) y «+ Agendar» para Google Calendar. Ver «Fechas» más abajo.
 - **Sello · Demos** (sección 04, después de Escuchá): la sección del sello LTGL Records para que los productores manden su demo. Dice que el sello no se encasilla en géneros, explica en cuatro pasos cómo mandarla (hasta 3 temas propios e inéditos, por link privado de SoundCloud, Drive, Dropbox o WeTransfer, sin adjuntos), qué pasa después y responde las preguntas frecuentes. El formulario pide nombre artístico, mail, ciudad, redes, el link, los temas, si están masterizados, cómo describe su sonido, un mensaje, si usó IA generativa y que confirme que tiene los derechos. Llega por Formspree, como el de contacto, con el asunto «Demo para LTGL Records · nombre»; «Mandarla por mail» arma el mismo mensaje en el programa de correo. En el formulario de contacto, al elegir «Lanzar con el sello» aparece el enlace a esta sección. En el Universo 3D, el buzón de demos junto a la puerta del living lleva acá.
 - **Tarifas** (sección 10): los precios de estudio, producción, clases, paquetes, alquiler de equipos, eventos y logística, por categoría, con las condiciones al final. Salen de la hoja «Tarifas» de la planilla de precios (ver «Tarifas» más abajo). Cada servicio abre WhatsApp con el mensaje listo para consultarlo, y «Ver la planilla» abre la hoja publicada. Al menú se sumó «Tarifas», y desde Servicios y Paquetes se llega con un enlace. En el Universo 3D, la cartelera de la barra del living muestra la misma lista, con sus categorías.
 - **Merch y tienda online** (sección 11): los mockups finales en un carrusel 3D junto a fotos de gente usando el merch, y la tienda: cada prenda con su botón «Comprar». El botón abre un cuadro con el pago por Mercado Pago (se abre en otra pestaña) o la compra en Mercado Libre y, después, los accesos para mandar el comprobante y coordinar la entrega por WhatsApp, mail o Instagram; el mensaje ya lleva la prenda y el talle. Las remeras over, la musculosa, el buzo y la baby tee (por ahora con una tabla de referencia) muestran su tabla de talles con el dibujo de dónde se mide (al elegir un talle se marcan sus medidas), y las remeras, además, su descripción. En el Universo 3D, la silla muestra todos los mockups y tiene «Comprar merch».
@@ -28,6 +29,7 @@ Casi todo lo que cambia seguido está en **`js/config.js`**:
 - `embeds`: links de Spotify, SoundCloud y YouTube.
 - `links` y `formspree` (lo usan el formulario de contacto y el de demos).
 - `tienda`: para cada prenda, `mp` (el link de pago de Mercado Pago: en la app, Cobrar › Link de pago, con el nombre y el precio), `ml` (opcional, el link de la publicación en Mercado Libre: suma «Comprala en Mercado Libre» al cuadro de compra), `precio` (opcional, se muestra en la tarjeta) y `talles` (opcional, por ejemplo `['S', 'M', 'L', 'XL']`). Mientras una prenda no tenga link, su botón ofrece consultarla por mensaje. Si cambia el precio, se crea un link nuevo en Mercado Pago y se pega acá. Con `ficha` la prenda usa una de las `fichas`: la descripción (por secciones), la frase de calce y la tabla de talles en cm, con su dibujo (`remera`, `musculosa`, `babytee` o `buzo`). Si cambia el precio, hay que cambiarlo también en la publicación de Mercado Libre. Si la prenda tiene tabla y `talles` está vacío, los talles salen de la tabla.
+- `fechas`: de dónde salen las fechas (ver abajo).
 - `tarifas`: de dónde salen los precios de la sección Tarifas (ver abajo).
 - `estudio3d`: los textos del Universo LTGL (nombre de cada lugar, título, frase y a qué sección lleva «Ver sección completa»). El contenido de cada panel sale de las secciones de la web, así que se actualiza solo.
 
@@ -45,6 +47,19 @@ Para que la web la entienda, la hoja sigue estas reglas:
 - La primera frase de la nota de arriba («Precios en pesos argentinos, …») se muestra bajo el título de la sección.
 
 Si Google no responde, la web muestra la copia `assets/data/tarifas.csv`. Conviene renovarla cada tanto: en la planilla, con la hoja Tarifas abierta, Archivo › Descargar › Valores separados por comas (.csv), y reemplazar ese archivo. Si se deja de publicar la hoja, la web sigue mostrando esa copia.
+
+## Fechas
+
+Las fechas se cargan en la planilla «Equipamiento, Prestaciones & Servicios | LTGL Records 2026», hoja **Fechas**, una por fila. La hoja tiene que estar publicada en la web junto con Tarifas (Archivo › Compartir › Publicar en la Web › Contenido publicado y configuración: «Tarifas» y «Fechas»).
+
+- **Fecha** (dd/mm/aaaa) y **Evento** son obligatorios; **Publicar** tiene que estar tildado para que la fecha se vea. Sin tildar, se puede cargar una fecha antes de anunciarla o mientras falta confirmarla.
+- **De**: «LTGL Records» para la productora (fiestas, sesiones, streams, LTGL Sessions, colabs) o «LTGL» para las fechas como artista, solo o de invitado.
+- **Con**: line-up o colab. Si LTGL toca en una fecha del sello (por ejemplo «LTGL B2B DMF»), la fecha también entra en el filtro LTGL y, si es próxima, en la sección del artista.
+- **Formato**, **Hora**, **Lugar**, **Ciudad**, **Link** (entradas, lista, stream, set o posteo), **Botón** (el texto del botón) y **Nota** (Gratis, Agotado…) son opcionales. **Nota interna** es solo para la planilla: la web no la lee.
+- A las 6 de la mañana del día siguiente la fecha pasa sola a «Realizadas»: queda tachada, sin «+ Agendar», y si su botón era de entradas o lista se cambia por «Ver más» (o «Ver el set» si el link es de YouTube). No hace falta borrarla: es el historial.
+- Cada 1 de enero la web arranca la temporada nueva; las fechas de los años anteriores siguen en el historial, con un botón por año. En la planilla, las fechas pasadas quedan tachadas y las que no están tildadas, en gris.
+
+La web toma los cambios en unos 5 minutos. Si no hay ninguna fecha publicada, o si Google no responde, la sección no aparece.
 
 ## Demos del sello
 

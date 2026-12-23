@@ -54,6 +54,7 @@
     </a>
     <nav aria-label="Principal">
       <ul class="nav-links" id="nav-links">
+        <li data-fechas hidden><a href="#fechas">Fechas</a></li>
         <li><a href="#nosotros">Nosotros</a></li>
         <li><a href="#artista">Artista</a></li>
         <li><a href="#escucha">Escuchá</a></li>
@@ -74,6 +75,7 @@
 
 <div class="mobile-menu" id="menu-movil" hidden>
   <ul>
+    <li data-fechas hidden><a href="#fechas">Fechas</a></li>
     <li><a href="#nosotros">Nosotros</a></li>
     <li><a href="#artista">Artista</a></li>
     <li><a href="#escucha">Escuchá</a></li>
@@ -108,6 +110,7 @@
   </video>
   <div class="wrap hero-inner">
     <div class="hero-copy">
+      <a class="hero-next" id="hero-next" href="#fechas" hidden><span class="hero-next-k">Próxima fecha</span><span class="hero-next-t" id="hero-next-t"></span><span class="hero-next-go" aria-hidden="true">→</span></a>
       <p class="eyebrow">Estudio · Sello · Productora audiovisual</p>
       <h1 class="hero-title"><img src="assets/brand/wordmark.png" alt="LTGL Records" width="591" height="161"></h1>
       <p class="lede">Estudio de grabación, sello discográfico y productora audiovisual en Parque Chacabuco, Buenos Aires.</p>
@@ -146,6 +149,36 @@
     <span>House</span><i></i><span>Breaks</span><i></i><span>Techno</span><i></i><span>Bass Music</span><i></i><span>Drum &amp; Bass</span><i></i><span>Hip Hop</span><i></i><span>World Music</span><i></i><span>Sin etiquetas</span><i></i>
   </div>
 </div>
+
+<!-- PRÓXIMAS FECHAS: salen de la hoja «Fechas» de la planilla publicada (js/config.js → fechas). Sin fechas por venir, la sección no aparece -->
+<section class="sec fx" id="fechas" aria-labelledby="fx-t" hidden>
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <div>
+        <p class="eyebrow">Agenda</p>
+        <h2 class="h2" id="fx-t">Fechas</h2>
+        <p class="lead">Fiestas, sesiones y streams de LTGL Records, propios y en colab, y las fechas de LTGL. Las que ya pasaron quedan tachadas: son la actividad de la temporada, y las anteriores siguen en el historial.</p>
+      </div>
+      <div class="filters fx-cats" id="fx-cats" role="group" aria-label="Filtrar fechas" hidden>
+        <button class="filter is-on" type="button" data-de="" aria-pressed="true">Todas</button>
+        <button class="filter" type="button" data-de="sello" aria-pressed="false">LTGL Records</button>
+        <button class="filter" type="button" data-de="artista" aria-pressed="false">LTGL</button>
+      </div>
+    </div>
+    <div class="fx-block" id="fx-up" hidden>
+      <div class="fx-block-h"><h3 class="fx-block-t">Próximas</h3><p class="fx-sum" id="fx-up-sum"></p></div>
+      <div class="fx-list" id="fx-up-list"></div>
+      <div class="fx-more" hidden><button class="btn btn-line" type="button"></button></div>
+    </div>
+    <div class="fx-block fx-done" id="fx-past" hidden>
+      <div class="fx-block-h"><h3 class="fx-block-t" id="fx-past-t">Realizadas</h3><p class="fx-sum" id="fx-past-sum"></p></div>
+      <div class="filters fx-years" id="fx-years" role="group" aria-label="Temporadas" hidden></div>
+      <p class="fx-empty" id="fx-past-empty" hidden></p>
+      <div class="fx-list" id="fx-past-list"></div>
+      <div class="fx-more" hidden><button class="btn btn-line" type="button"></button></div>
+    </div>
+  </div>
+</section>
 
 <!-- 01 QUIÉNES SOMOS -->
 <section class="sec acid" id="nosotros">
@@ -235,6 +268,11 @@
         <article class="card tilt"><h4>Hybrid</h4><p>DJ set con instrumentos y máquinas en vivo, como en sus sets Hybrid House y Hybrid Hardtechno.</p></article>
       </div>
       <p class="small">Cabina mínima para DJ set: 2 o 4 reproductores XDJ-1000 MK2, CDJ-2000 Nexus o similar; mixer Pioneer o Allen &amp; Heath de 4 canales, o similar; monitoreo en cabina. Live y Hybrid: requerimientos según el set, a coordinar con la producción.</p>
+      <div class="ar-next" id="ar-next" hidden>
+        <p class="label">Próximas fechas de LTGL</p>
+        <ul class="ar-next-list" id="ar-next-list"></ul>
+        <a class="ar-next-all" href="#fechas" data-fx="artista">Ver todas sus fechas →</a>
+      </div>
       <div class="actions">
         <a class="btn btn-acid" href="https://wa.me/5491173632176?text=Hola!%20Quiero%20consultar%20por%20booking%20de%20LTGL" target="_blank" rel="noopener">Booking y prensa</a>
         <a class="btn btn-line" href="https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T" target="_blank" rel="noopener">LTGL en Spotify</a>
