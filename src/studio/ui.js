@@ -256,7 +256,17 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
         g.appendChild(img);
       });
       f.appendChild(g);
-      f.appendChild(cloneFrom('#temporada .cycle-close .cards-2'));
+      // los ciclos, tal cual están en «Formatos y ciclos»: cuántas fechas y sets tiene cada uno
+      const list = el('ul', 'rp-cycles');
+      $$('#producciones .cy').forEach((c) => {
+        const k = $('.kicker', c), t = $('.h3', c), st = $('[data-cy-stats]', c);
+        list.appendChild(el('li', '', `<b>${esc(t ? t.textContent : '')}</b><span>${esc(k ? k.textContent : '')}</span>${st && !st.hidden ? `<em>${st.textContent}</em>` : ''}`));
+      });
+      f.appendChild(list);
+      // el cierre de temporada: Aniversario y Year-End, con su line-up y sus crews
+      f.appendChild(cloneFrom('#producciones [data-cy="cierre"] .cy-quote'));
+      f.appendChild(cloneFrom('#producciones [data-cy="cierre"] .cy-more > :not(summary)'));
+      f.appendChild(el('div', 'actions', '<a class="btn btn-acid btn-sm" href="#producciones" data-act="section">Ver los ciclos ↓</a><a class="btn btn-line btn-sm" href="#fechas" data-act="section">Ver las fechas ↓</a>'));
       return f;
     },
   };
