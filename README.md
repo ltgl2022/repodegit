@@ -81,7 +81,8 @@ Mientras estén vacías, la sección muestra fotos de la temporada que llevan a 
 ## Imágenes
 
 - `assets/img/`: fotos del Dossier y el Press Kit 2027 en WebP.
-- `assets/brand/`: isotipo (SVG, también la base del logo 3D), logotipo, logo circular, logo 3D, estampas, favicon e imagen para compartir.
+- `assets/brand/`: isotipo (SVG, también la base del logo 3D), logotipo, logo circular, logo 3D, estampas, íconos e imagen para compartir.
+- Íconos (pestaña, favoritos, Google y celular): el logo circular «LTGL Records» en blanco sobre un disco oscuro (#0E0E10). `favicon.ico` (16, 32 y 48 px, en la raíz) y `assets/brand/favicon-32/48/96/192.png`; `apple-touch-icon.png` (180, cuadrado) para el celular y `icon-512.png` como logo en los datos para Google. En los tamaños chicos los trazos van apenas más gruesos para que no se pierdan.
 - Versiones livianas: cuando una foto se muestra chica, la página usa una copia achicada con el ancho en el nombre (por ejemplo `dune-park-160-w970.webp`), y el original queda para el visor a pantalla completa. Al cambiar una foto, conviene actualizar las dos.
 - `assets/fonts/`: las tipografías (Inter, Unbounded y JetBrains Mono) van en el propio sitio, sin Google Fonts.
 
