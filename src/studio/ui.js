@@ -238,12 +238,23 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
       return f;
     },
     demos() {
-      // la invitación del sello, tal cual está en la sección Demos; el formulario queda en la web
+      // la invitación del sello, tal cual está en la sección Demos, y el formulario para mandarla desde acá
       const f = document.createDocumentFragment();
       f.appendChild(cloneFrom('#demos .dm-lead'));
       f.appendChild(cloneFrom('#demos .dm-genres'));
-      f.appendChild(el('div', 'actions', '<a class="btn btn-acid" href="#demo-form" data-act="section">Enviar mi demo ↓</a>'));
+      const go = el('button', 'btn btn-acid', 'Completar el formulario ↓');
+      go.type = 'button';
+      go.addEventListener('click', () => {
+        const slot = $('.rp-dm-slot', body);
+        if (!slot) return;
+        body.scrollTo({ top: body.scrollTop + slot.getBoundingClientRect().top - body.getBoundingClientRect().top - 8, behavior: 'smooth' });
+        const first = $('input:not([type="hidden"]):not([tabindex="-1"])', slot);
+        if (first) setTimeout(() => first.focus({ preventScroll: true }), 450);
+      });
+      const a = el('div', 'actions'); a.appendChild(go); f.appendChild(a);
       f.appendChild(cloneFrom('#demos .dm-steps'));
+      // el formulario de la web, el mismo (no una copia, así funciona igual): se muda acá al abrir el panel y vuelve a la web al salir del 3D
+      f.appendChild(el('div', 'rp-dm-slot'));
       return f;
     },
     barra() {
@@ -256,7 +267,17 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
         g.appendChild(img);
       });
       f.appendChild(g);
-      f.appendChild(cloneFrom('#temporada .cycle-close .cards-2'));
+      // los ciclos, tal cual están en «Formatos y ciclos»: cuántas fechas y sets tiene cada uno
+      const list = el('ul', 'rp-cycles');
+      $$('#producciones .cy').forEach((c) => {
+        const k = $('.kicker', c), t = $('.h3', c), st = $('[data-cy-stats]', c);
+        list.appendChild(el('li', '', `<b>${esc(t ? t.textContent : '')}</b><span>${esc(k ? k.textContent : '')}</span>${st && !st.hidden ? `<em>${st.textContent}</em>` : ''}`));
+      });
+      f.appendChild(list);
+      // el cierre de temporada: Aniversario y Year-End, con su line-up y sus crews
+      f.appendChild(cloneFrom('#producciones [data-cy="cierre"] .cy-quote'));
+      f.appendChild(cloneFrom('#producciones [data-cy="cierre"] .cy-more > :not(summary)'));
+      f.appendChild(el('div', 'actions', '<a class="btn btn-acid btn-sm" href="#producciones" data-act="section">Ver los ciclos ↓</a><a class="btn btn-line btn-sm" href="#fechas" data-act="section">Ver las fechas ↓</a>'));
       return f;
     },
   };
@@ -269,6 +290,11 @@ export function createUI(section, { zones, order, texts, links, videos, embeds, 
       cache[id] = wrap;
     }
     body.replaceChildren(cache[id]);
+    if (id === 'demos') {
+      const slot = $('.rp-dm-slot', cache[id]);
+      const form = document.getElementById('demo-form');
+      if (slot && form && form.parentNode !== slot) slot.appendChild(form);
+    }
     body.scrollTop = 0;
   }
 

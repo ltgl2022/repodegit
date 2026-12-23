@@ -21,7 +21,7 @@ onScroll();
 const links = $$('#nav-links a');
 const spy = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
-    if (e.isIntersecting) links.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === '#' + e.target.id));
+    if (e.isIntersecting) links.forEach((a) => a.classList.toggle('is-on', (a.dataset.spy || a.getAttribute('href').slice(1)).split(' ').includes(e.target.id)));
   });
 }, { rootMargin: '-45% 0px -50% 0px' });
 $$('main section[id]').forEach((s) => spy.observe(s));
@@ -44,6 +44,10 @@ const rv = new IntersectionObserver((entries) => {
   entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
 }, { threshold: 0.12 });
 $$('.reveal').forEach((el) => rv.observe(el));
+const lazyBg = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('bg-in'); lazyBg.unobserve(e.target); } });
+}, { rootMargin: '800px 0px' });
+$$('.map').forEach((el) => lazyBg.observe(el));
 
 const counter = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
@@ -137,48 +141,8 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-/* ---------- videos ---------- */
-const TAG = { house: 'House', breaks: 'Breaks', techno: 'Techno', dnb: 'Drum & Bass', world: 'World Music', hiphop: 'Hip Hop', sesiones: 'LTGL Sessions', lrs: 'Live Raw Sessions', streams: 'Streaming Sessions', destacados: 'Destacado' };
-const videos = (C.videos || []).slice();
-const grid = $('#video-grid');
-if (grid) {
-  videos.forEach((v) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'vcard';
-    b.dataset.id = v.id;
-    b.dataset.cat = v.cat.join(' ');
-    b.innerHTML = `<span class="vcard-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vcard-play" aria-hidden="true"></span></span><span class="vcard-t">${escapeHtml(v.t)}</span><span class="vcard-tags">${v.cat.map((c) => TAG[c] || c).join(' · ')}</span>`;
-    b.setAttribute('aria-label', `Reproducir: ${v.t}`);
-    b.addEventListener('click', () => playVideo(v));
-    grid.appendChild(b);
-  });
-  // primero 8; el resto con «Ver todos»
-  const LIMIT = 8;
-  const cards = $$('.vcard', grid);
-  const more = document.createElement('button');
-  more.type = 'button';
-  more.className = 'btn btn-line more';
-  more.textContent = `Ver todos los videos (${cards.length})`;
-  grid.after(more);
-  let expanded = false;
-  function applyLimit(all) {
-    cards.forEach((c, i) => c.classList.toggle('is-extra', all && !expanded && i >= LIMIT));
-    more.hidden = !all || expanded || cards.length <= LIMIT;
-  }
-  more.addEventListener('click', () => { expanded = true; applyLimit(true); cards[LIMIT] && cards[LIMIT].focus(); });
-  applyLimit(true);
-  $('#filters').addEventListener('click', (e) => {
-    const f = e.target.closest('.filter');
-    if (!f) return;
-    $$('#filters .filter').forEach((x) => { const on = x === f; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
-    const k = f.dataset.f;
-    cards.forEach((c) => { c.hidden = k !== 'all' && !c.dataset.cat.split(' ').includes(k); });
-    applyLimit(k === 'all');
-  });
-}
-
-/* ---------- tempo: BPM, género y logo ---------- */
+/* ---------- sesiones: todos los sets, con buscador, estilo, formato y tempo ---------- */
+// tempo típico de cada estilo (lo usan la consola de la portada y el explorador de sets)
 const GENRES = [
   [70, 99, 'Hip Hop · World Music'],
   [100, 123, 'Deep & Progressive House'],
@@ -188,6 +152,135 @@ const GENRES = [
   [150, 164, 'Hard Techno'],
   [165, 200, 'Drum & Bass'],
 ];
+function genreOf(v) { const g = GENRES.find(([a, b]) => v >= a && v <= b); return g ? g[2] : ''; }
+const TAG = { house: 'House', breaks: 'Breaks', techno: 'Techno', dnb: 'Drum & Bass', bass: 'Bass Music', world: 'World Music', hiphop: 'Hip Hop', sesiones: 'LTGL Sessions', lrs: 'Live Raw Sessions', streams: 'Streaming Sessions', showcase: 'Special Showcase', fiestas: 'Fiestas', destacados: 'Destacados' };
+const GENRE_KEYS = ['house', 'breaks', 'techno', 'dnb', 'bass', 'world', 'hiphop'];
+const TYPE_KEYS = ['destacados', 'lrs', 'fiestas', 'showcase', 'streams', 'sesiones'];
+const mkEl = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const sxNorm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// «a o b» (o «a|b») busca una cosa o la otra; las palabras de cada parte tienen que estar todas
+const sxMatch = (hay, q) => !q || String(q).split(/\s+o\s+|\|/i).map((t) => sxNorm(t).trim()).filter(Boolean).some((t) => t.split(/\s+/).every((w) => hay.includes(w)));
+const playsLTGL = (t) => /\bltgl\b(?!\s*records)/i.test(t);
+const videos = (C.videos || []).slice();
+videos.forEach((v) => {
+  v.ltgl = playsLTGL(v.t);
+  v.tags = v.cat.filter((c) => c !== 'destacados').map((c) => TAG[c] || c).join(' · ');
+  v.hay = sxNorm(`${v.t} ${v.tags} ${v.y || ''}`);
+});
+const grid = $('#video-grid');
+if (grid) {
+  const SX_LIMIT = matchMedia('(max-width: 600px)').matches ? 6 : 8;
+  const st = { q: '', genre: '', type: '', bpm: 0, ltgl: false, open: false };
+  videos.forEach((v) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vcard';
+    b.dataset.id = v.id;
+    b.innerHTML = `<span class="sr-only">Reproducir: </span><span class="vcard-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vcard-play" aria-hidden="true"></span>${v.bpm ? `<span class="vcard-bpm">${v.bpm} BPM</span>` : ''}${v.ltgl ? '<span class="vcard-ltgl">LTGL en cabina</span>' : ''}</span><span class="vcard-t">${escapeHtml(v.t)}</span><span class="vcard-tags">${escapeHtml(v.tags)}</span>`;
+    b.addEventListener('click', () => playVideo(v));
+    v.el = b;
+  });
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'btn btn-line more';
+  grid.after(more);
+  const chips = (box, keys, group) => {
+    const all = mkEl('button', 'filter is-on', 'Todos');
+    all.type = 'button'; all.dataset.k = ''; all.setAttribute('aria-pressed', 'true');
+    box.replaceChildren(all, ...keys.filter((k) => videos.some((v) => v.cat.includes(k))).map((k) => {
+      const b = mkEl('button', 'filter', TAG[k] || k);
+      b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', 'false');
+      b.appendChild(mkEl('small', '', ` ${videos.filter((v) => v.cat.includes(k)).length}`));
+      return b;
+    }));
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('.filter');
+      if (!b) return;
+      st[group] = b.dataset.k; st.open = false;
+      render();
+    });
+  };
+  const genres = $('#sx-genres');
+  const types = $('#sx-types');
+  chips(genres, GENRE_KEYS, 'genre');
+  chips(types, TYPE_KEYS, 'type');
+  // tempo: el control arranca en «cualquier tempo»; moverlo filtra los sets cercanos (±8 BPM)
+  const tempo = $('#sx-bpm');
+  const tempoOut = $('#sx-bpm-out');
+  const tempoClear = $('#sx-bpm-clear');
+  const pct = (b) => `${((b - 70) / 110) * 100}%`;
+  const strip = $('#sx-scale');
+  GENRES.forEach(([a, z]) => {
+    const s = mkEl('i', '', '');
+    s.style.left = pct(a);
+    s.style.width = `calc(${pct(Math.min(z, 180) + 1)} - ${pct(a)})`;
+    strip.appendChild(s);
+  });
+  tempo.addEventListener('input', () => { st.bpm = Number(tempo.value); st.open = false; render(); });
+  tempoClear.addEventListener('click', () => { st.bpm = 0; st.open = false; render(); tempo.focus(); });
+  const ltglBtn = $('#sx-ltgl');
+  ltglBtn.addEventListener('click', () => { st.ltgl = !st.ltgl; st.open = false; render(); });
+  // buscador
+  const q = $('#sx-q');
+  let qt = 0;
+  q.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { st.q = q.value.trim(); st.open = false; render(); }, 120); });
+  const reset = () => { Object.assign(st, { q: '', genre: '', type: '', bpm: 0, ltgl: false, open: false }); q.value = ''; render(); };
+  $('#sx-reset').addEventListener('click', reset);
+  $('.sx-reset-inline').addEventListener('click', () => { reset(); q.focus(); });
+  more.addEventListener('click', () => {
+    st.open = true;
+    render();
+    const nth = $$('.vcard', grid)[SX_LIMIT];
+    if (nth) nth.focus({ preventScroll: true });
+  });
+  const list = () => {
+    let l = videos.filter((v) => (!st.genre || v.cat.includes(st.genre)) && (!st.type || v.cat.includes(st.type)) && (!st.ltgl || v.ltgl) && sxMatch(v.hay, st.q) && (!st.bpm || (v.bpm && Math.abs(v.bpm - st.bpm) <= 8)));
+    if (st.bpm) l = l.slice().sort((a, b) => Math.abs(a.bpm - st.bpm) - Math.abs(b.bpm - st.bpm));
+    return l;
+  };
+  // «Sorprendeme»: un set al azar entre los que se ven (o entre todos, si no hay ninguno)
+  $('#sx-surprise').addEventListener('click', () => {
+    const l = list();
+    const pool = l.length ? l : videos;
+    const cur = player.hidden ? '' : (pyt.href.match(/v=([\w-]+)/) || [])[1];
+    const pickable = pool.length > 1 ? pool.filter((v) => v.id !== cur) : pool;
+    const v = pickable[Math.floor(Math.random() * pickable.length)];
+    playVideo(v);
+    if (v.el && v.el.isConnected) v.el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  });
+  function render() {
+    const l = list();
+    const shown = st.open ? l : l.slice(0, SX_LIMIT);
+    grid.replaceChildren(...shown.map((v) => v.el));
+    more.hidden = st.open || l.length <= SX_LIMIT;
+    more.textContent = `Ver los ${l.length} sets`;
+    const filtered = !!(st.q || st.genre || st.type || st.bpm || st.ltgl);
+    $('#sx-count').textContent = filtered ? `${l.length} de ${videos.length} sets` : `${videos.length} sets completos`;
+    $('#sx-empty').hidden = l.length > 0;
+    $('#sx-reset').hidden = !filtered;
+    [[genres, st.genre], [types, st.type]].forEach(([box, k]) => $$('.filter', box).forEach((b) => { const on = b.dataset.k === k; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); }));
+    ltglBtn.classList.toggle('is-on', st.ltgl);
+    ltglBtn.setAttribute('aria-pressed', String(st.ltgl));
+    tempoOut.textContent = st.bpm ? `${st.bpm} BPM · ${genreOf(st.bpm)}` : 'Cualquier tempo';
+    tempo.setAttribute('aria-valuetext', st.bpm ? `${st.bpm} BPM, ${genreOf(st.bpm)}` : 'Cualquier tempo');
+    tempoClear.hidden = !st.bpm;
+    tempo.classList.toggle('is-off', !st.bpm);
+    tempo.style.setProperty('--fill', st.bpm ? pct(st.bpm) : '0%');
+    $$('i', strip).forEach((s, i) => { const [a, z] = GENRES[i]; s.classList.toggle('is-on', !!st.bpm && st.bpm >= a && st.bpm <= z); });
+  }
+  render();
+  // otras partes de la página (los ciclos, la consola de la portada) eligen un filtro y traen acá
+  window.addEventListener('sx:set', (e) => {
+    const d = e.detail || {};
+    Object.assign(st, { q: d.q || '', genre: d.genre || '', type: d.type || '', bpm: d.bpm || 0, ltgl: !!d.ltgl, open: false });
+    q.value = st.q;
+    if (st.bpm) tempo.value = String(st.bpm);
+    render();
+    $('#sesiones').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  });
+}
+
+/* ---------- tempo: BPM, género y logo ---------- */
 const bpmIn = $('#bpm');
 const bpmOut = $('#bpm-out');
 const bpmGenre = $('#bpm-genre');
@@ -195,7 +288,6 @@ const hero = $('#inicio');
 let bpm = Number(bpmIn.value);
 let logo = null;
 let pick = 0;
-function genreOf(v) { const g = GENRES.find(([a, b]) => v >= a && v <= b); return g ? g[2] : ''; }
 function setBpm(v) {
   bpm = Number(v);
   bpmOut.textContent = `${bpm} BPM`;
@@ -212,6 +304,8 @@ $('#bpm-play').addEventListener('click', () => {
   pick++;
   if (logo) logo.drop();
 });
+const bpmAll = $('#bpm-all');
+if (bpmAll) bpmAll.addEventListener('click', (e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('sx:set', { detail: { bpm } })); });
 
 // pulso visual sincronizado con el BPM (halo y punto del tempo)
 let heroVisible = true;
@@ -232,13 +326,20 @@ requestAnimationFrame(pulse);
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')) || !!c.getContext('webgl'); } catch (e) { return false; }
 }
-function showVideoFallback() {
+function showVideoFallback(play = true) {
   const v = $('#logo-video');
   $('#logo3d').remove();
   $('#logo-hint').textContent = 'El logo de LTGL Records';
+  if (v.dataset.poster) v.poster = v.dataset.poster;
   v.hidden = false;
-  if (!reduced) { v.preload = 'auto'; v.play().catch(() => {}); }
+  if (play && !reduced) { v.preload = 'auto'; v.play().catch(() => {}); }
 }
+// el logo 3D pesa: se arma cuando la página ya cargó y el navegador está libre, para no demorar lo primero que se ve
+function whenIdle(fn) {
+  const go = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+}
+const saveData = !!(navigator.connection && navigator.connection.saveData);
 function loadLogo() {
   import('./logo3d.js')
     .then((m) => m.initLogo3D({ canvas: $('#logo3d'), svgUrl: 'assets/brand/isotipo.svg', bpm, reducedMotion: reduced }))
@@ -248,9 +349,10 @@ function loadLogo() {
 const webgl = hasWebGL();
 // quien entra directo al universo (ltglrecords.com/#universo) arma el logo recién al volver a la web
 let logoPending = false;
-if (!webgl) showVideoFallback();
+if (saveData) showVideoFallback(false); // con «ahorro de datos»: la imagen del logo, sin 3D ni video
+else if (!webgl) showVideoFallback();
 else if (location.hash === '#universo' && $('#universo')) logoPending = true;
-else loadLogo();
+else whenIdle(loadLogo);
 
 /* ---------- Universo LTGL: el estudio en 3D, opcional y a pantalla completa ---------- */
 const uni = $('#universo');
@@ -288,6 +390,9 @@ function closeUniverse(restoreFocus = true) {
   if (logoPending) { logoPending = false; loadLogo(); }
   requestAnimationFrame(pulse);
   uniTimer = setTimeout(() => { if (!uniOpen) uni.hidden = true; }, reduced ? 0 : 360);
+  // el formulario de demos se muda al panel del buzón mientras se recorre el 3D: al salir vuelve a su lugar
+  const dg = $('#demos .dm-grid');
+  if (dform && dg && dform.parentNode !== dg) dg.insertBefore(dform, $('.dm-faq', dg));
   const r = uniReturn;
   uniReturn = null;
   if (restoreFocus && r && r.isConnected) r.focus({ preventScroll: true });
@@ -341,7 +446,7 @@ if (uni && webgl) {
   if (uni) uni.remove();
 }
 
-/* ---------- escuchá: pestañas y reproductores ---------- */
+/* ---------- plataformas: Spotify, SoundCloud y YouTube ---------- */
 const E = C.embeds || {};
 const EMBEDS = {
   spotify: () => `
@@ -359,29 +464,17 @@ function mountEmbeds(key) {
   box.dataset.ready = '1';
   box.innerHTML = EMBEDS[key]();
 }
+// cerradas de entrada: cada plataforma se abre (y recién ahí carga sus reproductores) al tocarla
 const tabs = $$('.tab');
-function selectTab(tab, focus) {
-  tabs.forEach((t) => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-    $('#' + t.getAttribute('aria-controls')).hidden = !on;
+tabs.forEach((t) => t.addEventListener('click', () => {
+  const open = t.getAttribute('aria-expanded') !== 'true';
+  tabs.forEach((x) => {
+    const on = x === t && open;
+    x.setAttribute('aria-expanded', String(on));
+    $('#' + x.getAttribute('aria-controls')).hidden = !on;
   });
-  mountEmbeds(tab.id.replace('tab-', ''));
-  if (focus) tab.focus();
-}
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => selectTab(t));
-  t.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
-    }
-  });
-});
-new IntersectionObserver(([e], obs) => {
-  if (e.isIntersecting) { mountEmbeds('spotify'); obs.disconnect(); }
-}, { rootMargin: '600px 0px' }).observe($('#escucha'));
+  if (open) mountEmbeds(t.id.replace('tab-', ''));
+}));
 
 /* ---------- CSV de las hojas publicadas de la planilla (Fechas y Tarifas) ---------- */
 // CSV con comillas, comas y saltos de línea dentro de las celdas
@@ -419,10 +512,17 @@ const fetchText = async (url, ms) => {
 
 /* ---------- próximas fechas: salen de la hoja «Fechas»; sin fechas por venir no aparece nada ---------- */
 const fxSec = $('#fechas');
+// comunidades (WhatsApp y el canal de Instagram): los links salen de la configuración; si uno queda vacío, no se muestra
+$$('[data-link]').forEach((a) => {
+  const u = (C.links || {})[a.dataset.link];
+  if (u) a.href = u;
+  else if (u === '') a.hidden = true;
+});
 if (fxSec && C.fechas && C.fechas.csv) {
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-  const LIMIT = 6; // en cada lista, con más fechas el resto queda detrás de «Ver todas»
+  const LIMIT = 6; // próximas a la vista; con más, el resto queda detrás de «Ver todas»
+  const LIMIT_PAST = 5; // realizadas a la vista
   const mk = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -471,6 +571,7 @@ if (fxSec && C.fechas && C.fechas.csv) {
         past: new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 6) <= now,
       };
       e.ltgl = e.de === 'artista' || plays(e.evento) || plays(e.con);
+      e.hay = sxNorm([e.evento, e.con, e.lugar, e.ciudad, e.formato, e.nota, e.de === 'sello' ? 'LTGL Records' : 'LTGL', date.getFullYear()].join(' '));
       return e;
     }).filter(Boolean).sort((a, b) => a.date - b.date || a.hora.localeCompare(b.hora));
   };
@@ -600,12 +701,14 @@ if (fxSec && C.fechas && C.fechas.csv) {
     // cada año arranca de cero: las temporadas anteriores quedan a un clic, en el historial
     let year = seasons.includes(thisYear) ? thisYear : null;
     let filter = '';
+    let query = ''; // lo que se busca: artista, lugar, ciclo…
+    let cycle = null; // un ciclo elegido desde «Formatos y ciclos»: { label, formats }
     const open = { up: false, past: false };
-    const pick = (ev) => ev.filter((e) => !filter || (filter === 'artista' ? e.ltgl : e.de === filter));
-    const block = (b, key, ev, more) => {
-      fill($('.fx-list', b), ev, open[key] ? ev.length : LIMIT);
+    const pick = (ev) => ev.filter((e) => (!filter || (filter === 'artista' ? e.ltgl : e.de === filter)) && (!cycle || cycle.formats.includes(norm(e.formato))) && sxMatch(e.hay, query));
+    const block = (b, key, ev, more, limit = LIMIT) => {
+      fill($('.fx-list', b), ev, open[key] ? ev.length : limit);
       const m = $('.fx-more', b);
-      m.hidden = open[key] || ev.length <= LIMIT;
+      m.hidden = open[key] || ev.length <= limit;
       $('button', m).textContent = more(ev.length);
     };
     const render = () => {
@@ -613,16 +716,25 @@ if (fxSec && C.fechas && C.fechas.csv) {
       upB.hidden = !up.length;
       block(upB, 'up', up, (n) => `Ver las ${n} próximas fechas`);
       $('#fx-up-sum').textContent = summary(up);
-      const ev = year ? pick(done.filter((e) => e.date.getFullYear() === year)) : [];
+      // con una búsqueda o un ciclo, las realizadas de todas las temporadas; si no, las de la temporada elegida
+      const wide = !!(query || cycle);
+      const ev = wide ? pick(done) : year ? pick(done.filter((e) => e.date.getFullYear() === year)) : [];
       pastB.hidden = !done.length;
-      $('#fx-past-t').textContent = year ? `Realizadas en ${year}` : `Temporada ${thisYear}`;
+      const what = [cycle && cycle.label, query && `«${query}»`].filter(Boolean).join(' · ');
+      $('#fx-past-t').textContent = wide ? `Realizadas · ${what}` : year ? `Realizadas en ${year}` : `Temporada ${thisYear}`;
       $('#fx-past-sum').textContent = summary([...ev].reverse());
+      years.hidden = wide || (seasons.length < 2 && year !== null);
       const empty = $('#fx-past-empty');
       empty.hidden = ev.length > 0;
-      empty.textContent = year
-        ? 'No hay fechas de este tipo en esa temporada.'
-        : `La temporada ${thisYear} recién empieza: las fechas que vayan pasando quedan acá. Las anteriores están en el historial.`;
-      block(pastB, 'past', ev, (n) => `Ver las ${n} fechas de ${year}`);
+      empty.textContent = wide
+        ? (up.length ? 'Ninguna fecha realizada con ese filtro.' : 'No hay fechas con ese filtro. Probá con otro artista, lugar o ciclo.')
+        : year
+          ? 'No hay fechas de este tipo en esa temporada.'
+          : `La temporada ${thisYear} recién empieza: las fechas que vayan pasando quedan acá. Las anteriores están en el historial.`;
+      block(pastB, 'past', ev, (n) => (wide ? `Ver las ${n} fechas` : `Ver las ${n} fechas de ${year}`), LIMIT_PAST);
+      const cyBtn = $('#fx-cycle');
+      cyBtn.hidden = !cycle;
+      if (cycle) $('b', cyBtn).textContent = cycle.label;
       $$('.filter', years).forEach((b) => { const on = +b.dataset.y === year; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     };
     const setFilter = (de) => {
@@ -639,7 +751,6 @@ if (fxSec && C.fechas && C.fechas.csv) {
       b.dataset.y = String(y);
       return b;
     }));
-    years.hidden = seasons.length < 2 && year !== null;
     years.addEventListener('click', (ev) => {
       const b = ev.target.closest('.filter');
       if (!b) return;
@@ -647,11 +758,27 @@ if (fxSec && C.fechas && C.fechas.csv) {
       open.past = false;
       render();
     });
+    // buscador: artista, lugar o ciclo, en todas las temporadas
+    const qIn = $('#fx-q');
+    const setQuery = (v) => { query = String(v || '').trim(); open.up = open.past = false; render(); };
+    let qt = 0;
+    qIn.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => setQuery(qIn.value), 140); });
+    // un ciclo elegido desde «Formatos y ciclos»: sus fechas de todas las temporadas
+    window.addEventListener('fx:cycle', (e) => {
+      const d = e.detail || {};
+      cycle = d.formats && d.formats.length ? { label: d.label, formats: d.formats.map(norm) } : null;
+      query = ''; qIn.value = ''; filter = '';
+      $$('.filter', cats).forEach((b) => { const on = b.dataset.de === ''; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+      open.up = open.past = false;
+      render();
+      fxSec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+    $('#fx-cycle').addEventListener('click', () => { cycle = null; open.up = open.past = false; render(); qIn.focus(); });
     [['up', upB], ['past', pastB]].forEach(([key, b]) => {
       $('.fx-more button', b).addEventListener('click', () => {
         open[key] = true;
         render();
-        const first = $$('.fx-item', b)[LIMIT];
+        const first = $$('.fx-item', b)[key === 'past' ? LIMIT_PAST : LIMIT];
         if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
       });
     });
@@ -686,7 +813,47 @@ if (fxSec && C.fechas && C.fechas.csv) {
     fxSec.dataset.n = String(all.length);
     fxSec.dataset.up = String(all.filter((e) => !e.past).length);
     if (all.length) show(all);
+    // los ciclos cuentan sus fechas con estos mismos datos
+    window.__ltglFechas = all;
+    window.dispatchEvent(new CustomEvent('fx:data', { detail: all }));
   });
+}
+
+/* ---------- formatos y ciclos: cada uno con sus sets (Sesiones) y sus fechas (Fechas) ---------- */
+const cyCards = $$('.cy');
+if (cyCards.length) {
+  const dd = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const stats = (card, all) => {
+    const { sets, formats } = card.cy;
+    const ev = all && formats.length ? all.filter((e) => formats.includes(sxNorm(e.formato).trim())) : [];
+    const next = ev.find((e) => !e.past);
+    const parts = [];
+    if (ev.length) parts.push(`<b>${ev.length}</b> ${ev.length === 1 ? 'fecha' : 'fechas'}`);
+    if (sets) parts.push(`<b>${sets}</b> ${sets === 1 ? 'set' : 'sets'}`);
+    if (next) parts.push(`próxima <b>${dd(next.date)}</b>`);
+    const el = $('[data-cy-stats]', card);
+    el.innerHTML = parts.join('<i aria-hidden="true"> · </i>');
+    el.hidden = !parts.length;
+    const d = $('[data-cy-dates]', card);
+    d.hidden = !ev.length || fxSec.hidden;
+    d.textContent = ev.length === 1 ? 'Ver su fecha' : `Ver sus ${ev.length} fechas`;
+  };
+  cyCards.forEach((card) => {
+    const sx = card.dataset.sx || '';
+    const kind = sx.slice(0, sx.indexOf(':'));
+    const val = sx.slice(sx.indexOf(':') + 1);
+    const sets = videos.filter((v) => (kind === 'tag' ? v.cat.includes(val) : sxMatch(v.hay, val))).length;
+    card.cy = { sets, formats: (card.dataset.fx || '').split('|').map((f) => sxNorm(f).trim()).filter(Boolean), label: $('.h3', card).textContent };
+    const s = $('[data-cy-sets]', card);
+    s.hidden = !sets || !grid;
+    s.textContent = sets === 1 ? 'Ver su set' : `Ver sus ${sets} sets`;
+    s.addEventListener('click', () => window.dispatchEvent(new CustomEvent('sx:set', { detail: kind === 'tag' ? { type: val } : { q: val.replace(/\|/g, ' o ') } })));
+    $('[data-cy-dates]', card).addEventListener('click', () => window.dispatchEvent(new CustomEvent('fx:cycle', { detail: { label: card.cy.label, formats: card.cy.formats } })));
+    stats(card, null);
+  });
+  const onData = (all) => cyCards.forEach((c) => stats(c, all));
+  if (window.__ltglFechas) onData(window.__ltglFechas);
+  window.addEventListener('fx:data', (e) => onData(e.detail || []));
 }
 
 /* ---------- tarifas: salen de la hoja «Tarifas» publicada de la planilla de precios ---------- */
@@ -734,13 +901,12 @@ if (tfSec) {
       r.href = `${wa}?text=${encodeURIComponent(`Hola LTGL Records! Quiero consultar por «${it.name}».`)}`;
       r.target = '_blank';
       r.rel = 'noopener';
-      r.setAttribute('aria-label', `${it.name}: ${it.price}${it.unit ? ', ' + it.unit.toLowerCase() : ''}. Consultar por WhatsApp`);
     }
     const main = el('span', 'tf-main');
     main.appendChild(el('span', 'tf-name', it.name));
     if (it.desc) main.appendChild(el('span', 'tf-desc', it.desc));
     r.append(main, el('span', 'tf-unit', it.unit), el('span', 'tf-price', it.price));
-    if (wa) { const go = el('span', 'tf-go', '↗'); go.setAttribute('aria-hidden', 'true'); r.appendChild(go); }
+    if (wa) { const go = el('span', 'tf-go', '↗'); go.setAttribute('aria-hidden', 'true'); r.append(go, el('span', 'sr-only', '. Consultar por WhatsApp')); }
     return r;
   };
   // nodes: dónde va cada parte (la sección de la web o la copia del panel del Universo 3D)
@@ -959,6 +1125,30 @@ if (stage && ring) {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestAnimationFrame(loop); }).observe(stage);
   new ResizeObserver(layout).observe(ring);
   layout();
+}
+
+/* ---------- tienda: se ven todas las prendas; los chips filtran por tipo ---------- */
+const kindsBox = $('#shop-kinds');
+if (kindsBox) {
+  const KINDS = [['remera', 'Remera', 'Remeras'], ['musculosa', 'Musculosa', 'Musculosas'], ['buzo', 'Buzo', 'Buzos'], ['baby', 'Baby tee', 'Baby tees'], ['gorra', 'Gorra', 'Gorras']];
+  const items = $$('.shop-item[data-prod]');
+  const kindOf = (li) => li.dataset.prod.split('-')[0];
+  const chip = (k, text, n) => {
+    const b = mkEl('button', 'filter', text);
+    b.type = 'button';
+    b.dataset.k = k;
+    b.appendChild(mkEl('small', '', ` ${n}`));
+    return b;
+  };
+  const present = KINDS.map(([k, one, many]) => [k, one, many, items.filter((li) => kindOf(li) === k).length]).filter((x) => x[3]);
+  kindsBox.replaceChildren(chip('', 'Todo', items.length), ...present.map(([k, one, many, n]) => chip(k, n === 1 ? one : many, n)));
+  const setKind = (k) => {
+    $$('.filter', kindsBox).forEach((b) => { const on = b.dataset.k === k; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    items.forEach((li) => { li.hidden = !!k && kindOf(li) !== k; });
+  };
+  kindsBox.addEventListener('click', (e) => { const b = e.target.closest('.filter'); if (b) setKind(b.dataset.k); });
+  setKind('');
+  kindsBox.hidden = present.length < 2;
 }
 
 /* ---------- tienda de merch: pago con Mercado Pago y entrega por mensaje ---------- */
