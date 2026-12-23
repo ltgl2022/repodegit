@@ -52,11 +52,14 @@ const GlitchShader = {
 };
 
 export async function initLogo3D({ canvas, svgUrl, bpm = 128, reducedMotion = false, onReady } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  // el suavizado lo hace el render target del postproceso: el lienzo no necesita el suyo
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // en celulares, menos resolución y menos muestras: el logo se ve igual y el teléfono trabaja mucho menos
+  const phone = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
+  const dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
   renderer.setPixelRatio(dpr);
 
   const scene = new THREE.Scene();
@@ -124,12 +127,12 @@ export async function initLogo3D({ canvas, svgUrl, bpm = 128, reducedMotion = fa
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const dustMat = new THREE.PointsMaterial({ color: 0xf2f0ea, size: 0.022, transparent: true, opacity: 0.45, depthWrite: false });
+  const dustMat = new THREE.PointsMaterial({ color: 0xf2f0ea, size: 0.02, transparent: true, opacity: 0.28, depthWrite: false }); // tenue, para que se vea la foto de fondo
   const dust = new THREE.Points(dustGeo, dustMat);
   scene.add(dust);
 
   // Postproceso: RGB split + glitch (como el video original)
-  const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: phone ? 2 : 4 });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   const glitchPass = new ShaderPass(GlitchShader);
@@ -260,7 +263,7 @@ export async function initLogo3D({ canvas, svgUrl, bpm = 128, reducedMotion = fa
 
     edges.material.opacity = 0.12 + 0.75 * env + 0.6 * state.glitch;
     dust.rotation.y = reducedMotion ? 0 : t * 0.02 + state.px * 0.1;
-    dustMat.opacity = 0.32 + 0.25 * env;
+    dustMat.opacity = 0.2 + 0.16 * env;
 
     // glitch: decae; pequeños golpes en algunos tiempos fuertes
     if (state.intro < 1) state.glitch = Math.max(state.glitch, (1 - state.intro) * 0.9);

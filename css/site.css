@@ -1,4 +1,70 @@
 /* LTGL Records · identidad del Dossier 2027 */
+/* Tipografías en el propio sitio (antes venían de Google Fonts): sin pedidos a otros servidores antes de mostrar la página.
+   Solo latín y latín extendido; el navegador baja cada archivo recién cuando la página usa esos caracteres. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../assets/fonts/inter-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../assets/fonts/inter-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(../assets/fonts/unbounded-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(../assets/fonts/unbounded-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../assets/fonts/jetbrains-mono-latin-ext-400-normal.woff2) format('woff2'), url(../assets/fonts/jetbrains-mono-latin-ext-400-normal.woff) format('woff');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../assets/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2'), url(../assets/fonts/jetbrains-mono-latin-400-normal.woff) format('woff');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(../assets/fonts/jetbrains-mono-latin-ext-600-normal.woff2) format('woff2'), url(../assets/fonts/jetbrains-mono-latin-ext-600-normal.woff) format('woff');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(../assets/fonts/jetbrains-mono-latin-600-normal.woff2) format('woff2'), url(../assets/fonts/jetbrains-mono-latin-600-normal.woff) format('woff');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
 :root {
   --bg: #0E0E10; --card: #17171A; --line: #2A2A2E; --line2: #4A4A47;
   --ink: #F2F0EA; --mut: #B9B8B1; --mut2: #A9A8A2; --mut3: #9E9D97; --dim: #DAD8D0;
@@ -19,6 +85,7 @@ img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: 3px; }
 a:hover { color: var(--acid); }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 ul, ol { padding: 0; list-style: none; }
 button { font: inherit; color: inherit; }
 ::selection { background: var(--acid); color: var(--acid-ink); }
@@ -142,9 +209,9 @@ button { font: inherit; color: inherit; }
 
 /* portada 3D */
 .hero { position: relative; min-height: 100svh; overflow: hidden; background: var(--bg); isolation: isolate; }
-.hero-bg { position: absolute; inset: 0; z-index: -2; background: url('../assets/img/hero-cabina-sm.webp') center 30% / cover no-repeat; opacity: .42; }
+.hero-bg { position: absolute; inset: 0; z-index: -2; background: url('../assets/img/hero-cabina-sm.webp') center 30% / cover no-repeat; opacity: .52; }
 @media (min-width: 700px) { .hero-bg { background-image: url('../assets/img/hero-cabina.webp'); } }
-.hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,14,16,.95) 0%, rgba(14,14,16,.7) 42%, rgba(14,14,16,.25) 100%), linear-gradient(180deg, rgba(14,14,16,.7) 0%, rgba(14,14,16,0) 30%, rgba(14,14,16,0) 70%, var(--bg) 100%); }
+.hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,14,16,.95) 0%, rgba(14,14,16,.7) 42%, rgba(14,14,16,.16) 100%), linear-gradient(180deg, rgba(14,14,16,.7) 0%, rgba(14,14,16,0) 30%, rgba(14,14,16,0) 70%, var(--bg) 100%); }
 .hero-glow { position: absolute; z-index: -1; width: min(70vw, 900px); aspect-ratio: 1; right: -6vw; top: 50%; transform: translateY(-50%) scale(calc(1 + var(--pulse) * .06)); border-radius: 50%; background: radial-gradient(circle, rgba(198,244,50,.16) 0%, rgba(198,244,50,.05) 38%, rgba(198,244,50,0) 68%); opacity: calc(.7 + var(--pulse) * .5); pointer-events: none; }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; z-index: 0; }
 .hero-canvas.is-grabbing { cursor: grabbing; }
@@ -474,7 +541,9 @@ html.buy-open { overflow: hidden; }
 .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 18px 32px; margin-top: 30px; }
 .team span { display: block; font: 400 12.5px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--acid); }
 .team b { font-weight: 500; }
-.team a { color: var(--mut2); text-decoration: none; }
+.lead a { color: var(--acid); text-decoration: underline; text-underline-offset: 3px; }
+.team a { color: var(--mut2); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.team a:hover, .team a:focus-visible { color: var(--acid); text-decoration-color: var(--acid); }
 .net p { color: var(--mut); margin-top: 10px; }
 .net b { color: var(--acid); font-weight: 600; }
 
@@ -500,7 +569,8 @@ html.buy-open { overflow: hidden; }
 .form textarea { resize: vertical; min-height: 120px; }
 .form input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(--acid); outline-offset: 2px; border-color: var(--acid); }
 .form-msg { min-height: 1.5em; margin-top: 14px; font-size: 15px; color: var(--acid); }
-.map { margin-top: 48px; height: clamp(280px, 32vw, 400px); background: var(--card) url('../assets/img/vision-dj-azul.webp') center 35% / cover; display: grid; place-items: center; position: relative; overflow: hidden; border: 1px solid var(--line); }
+.map.bg-in { background-image: url('../assets/img/vision-dj-azul.webp'); }
+.map { margin-top: 48px; height: clamp(280px, 32vw, 400px); background: var(--card) center 35% / cover; display: grid; place-items: center; position: relative; overflow: hidden; border: 1px solid var(--line); }
 .map::before { content: ''; position: absolute; inset: 0; background: rgba(14, 14, 16, .72); }
 .map .btn { position: relative; }
 .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(1) invert(.92) contrast(.88) brightness(.95); }
@@ -928,11 +998,25 @@ a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
 .fx-item.is-past .fx-with, .fx-item.is-past .fx-note { color: var(--mut3); }
 .fx-tag.is-done { border-color: var(--line2); color: var(--ink); }
 .fx-tag.is-done::before { content: '✓ '; color: var(--acid); }
+.fx-item.is-past { grid-template-columns: 72px minmax(0, 1fr) auto; padding: 16px 0; gap: 6px 24px; }
+.fx-item.is-past .fx-date { width: 72px; height: 72px; }
+.fx-item.is-past .fx-day { font-size: 26px; }
+.fx-item.is-past .fx-tags { margin-bottom: 6px; }
+.fx-item.is-past .fx-title { font-size: clamp(17px, 1.6vw, 20px); }
+.fx-item.is-past .fx-with { margin-top: 4px; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-item.is-past .fx-place { margin-top: 4px; }
+.fx-item.is-past .fx-note { display: none; }
 @media (max-width: 700px) {
   .fx-item { grid-template-columns: 68px minmax(0, 1fr); gap: 10px 16px; align-items: start; padding: 18px 0; }
   .fx-date { width: 68px; height: 68px; }
   .fx-day { font-size: 24px; }
   .fx-cta { grid-column: 2; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+  .fx-item.is-past { grid-template-columns: 56px minmax(0, 1fr); gap: 6px 14px; padding: 14px 0; }
+  .fx-item.is-past .fx-date { width: 56px; height: 56px; }
+  .fx-item.is-past .fx-day { font-size: 20px; }
+  .fx-item.is-past .fx-dow { display: none; }
+  .fx-item.is-past .fx-tag:not(.is-done):not(.is-who) { display: none; }
+  .fx-item.is-past .fx-cta .btn { min-height: 0; padding: 2px 0; border: 0; background: none; color: var(--acid); font: 600 12px/1.4 var(--f-mono); letter-spacing: .08em; }
 }
 /* el aviso de la próxima fecha, arriba de todo en el inicio (en el celu entra en la primera pantalla) */
 .hero-next { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin-bottom: 22px; padding: 9px 14px 9px 9px; border: 2px solid var(--acid); background: rgba(14, 14, 16, .6); color: var(--ink); text-decoration: none; transition: background .2s; }

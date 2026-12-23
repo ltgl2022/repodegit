@@ -77,6 +77,14 @@ Mientras estén vacías, la sección muestra fotos de la temporada que llevan a 
 
 - `assets/img/`: fotos del Dossier y el Press Kit 2027 en WebP.
 - `assets/brand/`: isotipo (SVG, también la base del logo 3D), logotipo, logo circular, logo 3D, estampas, favicon e imagen para compartir.
+- Versiones livianas: cuando una foto se muestra chica, la página usa una copia achicada con el ancho en el nombre (por ejemplo `dune-park-160-w970.webp`), y el original queda para el visor a pantalla completa. Al cambiar una foto, conviene actualizar las dos.
+- `assets/fonts/`: las tipografías (Inter, Unbounded y JetBrains Mono) van en el propio sitio, sin Google Fonts.
+
+## Velocidad y buscadores
+
+- El logo 3D se arma cuando la página ya cargó, para no demorar lo primero que se ve. En celulares usa menos resolución. Con el «ahorro de datos» del teléfono activado se muestra la imagen fija del logo.
+- La foto del mapa y las imágenes de más abajo se bajan recién cuando se acercan a la pantalla.
+- `robots.txt` y `sitemap.xml` ayudan a Google a encontrar la página; `404.html` es la página para direcciones que no existen.
 
 ## Logo 3D y recorrido 3D
 

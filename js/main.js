@@ -44,6 +44,10 @@ const rv = new IntersectionObserver((entries) => {
   entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
 }, { threshold: 0.12 });
 $$('.reveal').forEach((el) => rv.observe(el));
+const lazyBg = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('bg-in'); lazyBg.unobserve(e.target); } });
+}, { rootMargin: '800px 0px' });
+$$('.map').forEach((el) => lazyBg.observe(el));
 
 const counter = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
@@ -148,8 +152,7 @@ if (grid) {
     b.className = 'vcard';
     b.dataset.id = v.id;
     b.dataset.cat = v.cat.join(' ');
-    b.innerHTML = `<span class="vcard-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vcard-play" aria-hidden="true"></span></span><span class="vcard-t">${escapeHtml(v.t)}</span><span class="vcard-tags">${v.cat.map((c) => TAG[c] || c).join(' · ')}</span>`;
-    b.setAttribute('aria-label', `Reproducir: ${v.t}`);
+    b.innerHTML = `<span class="sr-only">Reproducir: </span><span class="vcard-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vcard-play" aria-hidden="true"></span></span><span class="vcard-t">${escapeHtml(v.t)}</span><span class="vcard-tags">${v.cat.map((c) => TAG[c] || c).join(' · ')}</span>`;
     b.addEventListener('click', () => playVideo(v));
     grid.appendChild(b);
   });
@@ -232,13 +235,20 @@ requestAnimationFrame(pulse);
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')) || !!c.getContext('webgl'); } catch (e) { return false; }
 }
-function showVideoFallback() {
+function showVideoFallback(play = true) {
   const v = $('#logo-video');
   $('#logo3d').remove();
   $('#logo-hint').textContent = 'El logo de LTGL Records';
+  if (v.dataset.poster) v.poster = v.dataset.poster;
   v.hidden = false;
-  if (!reduced) { v.preload = 'auto'; v.play().catch(() => {}); }
+  if (play && !reduced) { v.preload = 'auto'; v.play().catch(() => {}); }
 }
+// el logo 3D pesa: se arma cuando la página ya cargó y el navegador está libre, para no demorar lo primero que se ve
+function whenIdle(fn) {
+  const go = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+}
+const saveData = !!(navigator.connection && navigator.connection.saveData);
 function loadLogo() {
   import('./logo3d.js')
     .then((m) => m.initLogo3D({ canvas: $('#logo3d'), svgUrl: 'assets/brand/isotipo.svg', bpm, reducedMotion: reduced }))
@@ -248,9 +258,10 @@ function loadLogo() {
 const webgl = hasWebGL();
 // quien entra directo al universo (ltglrecords.com/#universo) arma el logo recién al volver a la web
 let logoPending = false;
-if (!webgl) showVideoFallback();
+if (saveData) showVideoFallback(false); // con «ahorro de datos»: la imagen del logo, sin 3D ni video
+else if (!webgl) showVideoFallback();
 else if (location.hash === '#universo' && $('#universo')) logoPending = true;
-else loadLogo();
+else whenIdle(loadLogo);
 
 /* ---------- Universo LTGL: el estudio en 3D, opcional y a pantalla completa ---------- */
 const uni = $('#universo');
@@ -422,7 +433,8 @@ const fxSec = $('#fechas');
 if (fxSec && C.fechas && C.fechas.csv) {
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-  const LIMIT = 6; // en cada lista, con más fechas el resto queda detrás de «Ver todas»
+  const LIMIT = 6; // próximas a la vista; con más, el resto queda detrás de «Ver todas»
+  const LIMIT_PAST = 5; // realizadas a la vista
   const mk = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -602,10 +614,10 @@ if (fxSec && C.fechas && C.fechas.csv) {
     let filter = '';
     const open = { up: false, past: false };
     const pick = (ev) => ev.filter((e) => !filter || (filter === 'artista' ? e.ltgl : e.de === filter));
-    const block = (b, key, ev, more) => {
-      fill($('.fx-list', b), ev, open[key] ? ev.length : LIMIT);
+    const block = (b, key, ev, more, limit = LIMIT) => {
+      fill($('.fx-list', b), ev, open[key] ? ev.length : limit);
       const m = $('.fx-more', b);
-      m.hidden = open[key] || ev.length <= LIMIT;
+      m.hidden = open[key] || ev.length <= limit;
       $('button', m).textContent = more(ev.length);
     };
     const render = () => {
@@ -622,7 +634,7 @@ if (fxSec && C.fechas && C.fechas.csv) {
       empty.textContent = year
         ? 'No hay fechas de este tipo en esa temporada.'
         : `La temporada ${thisYear} recién empieza: las fechas que vayan pasando quedan acá. Las anteriores están en el historial.`;
-      block(pastB, 'past', ev, (n) => `Ver las ${n} fechas de ${year}`);
+      block(pastB, 'past', ev, (n) => `Ver las ${n} fechas de ${year}`, LIMIT_PAST);
       $$('.filter', years).forEach((b) => { const on = +b.dataset.y === year; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     };
     const setFilter = (de) => {
@@ -651,7 +663,7 @@ if (fxSec && C.fechas && C.fechas.csv) {
       $('.fx-more button', b).addEventListener('click', () => {
         open[key] = true;
         render();
-        const first = $$('.fx-item', b)[LIMIT];
+        const first = $$('.fx-item', b)[key === 'past' ? LIMIT_PAST : LIMIT];
         if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
       });
     });
@@ -734,13 +746,12 @@ if (tfSec) {
       r.href = `${wa}?text=${encodeURIComponent(`Hola LTGL Records! Quiero consultar por «${it.name}».`)}`;
       r.target = '_blank';
       r.rel = 'noopener';
-      r.setAttribute('aria-label', `${it.name}: ${it.price}${it.unit ? ', ' + it.unit.toLowerCase() : ''}. Consultar por WhatsApp`);
     }
     const main = el('span', 'tf-main');
     main.appendChild(el('span', 'tf-name', it.name));
     if (it.desc) main.appendChild(el('span', 'tf-desc', it.desc));
     r.append(main, el('span', 'tf-unit', it.unit), el('span', 'tf-price', it.price));
-    if (wa) { const go = el('span', 'tf-go', '↗'); go.setAttribute('aria-hidden', 'true'); r.appendChild(go); }
+    if (wa) { const go = el('span', 'tf-go', '↗'); go.setAttribute('aria-hidden', 'true'); r.append(go, el('span', 'sr-only', '. Consultar por WhatsApp')); }
     return r;
   };
   // nodes: dónde va cada parte (la sección de la web o la copia del panel del Universo 3D)
