@@ -160,7 +160,8 @@ const mkEl = (tag, cls, text) => { const n = document.createElement(tag); if (cl
 const sxNorm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 // «a o b» (o «a|b») busca una cosa o la otra; las palabras de cada parte tienen que estar todas
 const sxMatch = (hay, q) => !q || String(q).split(/\s+o\s+|\|/i).map((t) => sxNorm(t).trim()).filter(Boolean).some((t) => t.split(/\s+/).every((w) => hay.includes(w)));
-const playsLTGL = (t) => /\bltgl\b(?!\s*records)/i.test(t);
+// LTGL como artista: no cuenta «LTGL Records» ni «LTGL Sessions» (el ciclo), sí su nombre de los primeros sets
+const playsLTGL = (t) => /\bltgl\b(?!\s*(?:records|sessions))|laureano gonz[aá]le/i.test(t);
 const videos = (C.videos || []).slice();
 videos.forEach((v) => {
   v.ltgl = playsLTGL(v.t);
