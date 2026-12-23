@@ -887,8 +887,8 @@ a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
 .rp-nb .nb-mic { grid-column: span 3; aspect-ratio: auto; margin-top: 4px; }
 .rp-nb .nb-mic-t { margin-top: 6px; font-size: 13px; }
 
-/* ---------- Próximas fechas: solo aparecen si hay fechas por venir ---------- */
-.fx[hidden], .fx-cats[hidden], .fx-more[hidden], .hero-next[hidden], .ar-next[hidden], [data-fechas][hidden] { display: none !important; }
+/* ---------- Fechas: las próximas arriba y las realizadas de la temporada, tachadas; la sección aparece si hay alguna ---------- */
+.fx[hidden], .fx-cats[hidden], .fx-more[hidden], .fx-block[hidden], .fx-years[hidden], .fx-empty[hidden], .hero-next[hidden], .ar-next[hidden], [data-fechas][hidden] { display: none !important; }
 .fx-sum { margin-top: 14px; font: 600 13px/1.4 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--acid); }
 .fx-cats { align-self: flex-end; }
 .fx-list { border-top: 2px solid var(--line2); }
@@ -914,6 +914,20 @@ a.tf-row:hover .tf-go { color: var(--acid); transform: translate(2px, -2px); }
 .fx-cal { font: 400 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mut3); text-decoration: none; white-space: nowrap; }
 .fx-cal:hover, .fx-cal:focus-visible { color: var(--acid); }
 .fx-more { margin-top: 26px; }
+.fx-block + .fx-block { margin-top: 64px; }
+.fx-block-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; margin-bottom: 16px; }
+.fx-block-t { font: 700 clamp(18px, 1.7vw, 21px)/1.2 var(--f-head); letter-spacing: -.005em; }
+.fx-block-h .fx-sum { margin-top: 0; }
+.fx-done .fx-block-h .fx-sum { color: var(--mut3); }
+.fx-years { margin: 0 0 18px; }
+.fx-empty { padding: 22px 0; border-top: 2px solid var(--line2); color: var(--mut); }
+/* realizadas: tachadas y apagadas, pero se siguen leyendo; el link al set queda */
+.fx-item.is-past .fx-date { border-style: dashed; }
+.fx-item.is-past .fx-day, .fx-item.is-past .fx-mon { color: var(--mut3); }
+.fx-item.is-past .fx-title { color: var(--mut); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--acid); }
+.fx-item.is-past .fx-with, .fx-item.is-past .fx-note { color: var(--mut3); }
+.fx-tag.is-done { border-color: var(--line2); color: var(--ink); }
+.fx-tag.is-done::before { content: '✓ '; color: var(--acid); }
 @media (max-width: 700px) {
   .fx-item { grid-template-columns: 68px minmax(0, 1fr); gap: 10px 16px; align-items: start; padding: 18px 0; }
   .fx-date { width: 68px; height: 68px; }

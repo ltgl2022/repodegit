@@ -422,7 +422,7 @@ const fxSec = $('#fechas');
 if (fxSec && C.fechas && C.fechas.csv) {
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-  const LIMIT = 6; // con más fechas, el resto queda detrás de «Ver todas»
+  const LIMIT = 6; // en cada lista, con más fechas el resto queda detrás de «Ver todas»
   const mk = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -449,6 +449,8 @@ if (fxSec && C.fechas && C.fechas.csv) {
     const m = e.hora.match(/^(\d{1,2})(?:[:.](\d{2}))?/);
     return m && +m[1] < 24 ? [+m[1], +(m[2] || 0)] : null;
   };
+  // LTGL en cabina (solo, B2B o de invitado) aunque la fecha sea del sello; «LTGL Records» no cuenta
+  const plays = (s) => /\bltgl\b(?!\s*records)/i.test(s);
   const toEvents = (rows) => {
     const head = (rows[0] || []).map(norm);
     const at = {};
@@ -460,14 +462,16 @@ if (fxSec && C.fechas && C.fechas.csv) {
       const date = parseDate(get('fecha'));
       if (!date || !get('evento')) return null;
       if (at.publicar >= 0 && !yes(get('publicar'))) return null;
-      // la fecha sigue visible hasta las 6 de la mañana del día siguiente: las fiestas terminan tarde
-      if (new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 6) <= now) return null;
       const de = norm(get('de'));
-      return {
+      const e = {
         date, hora: get('hora'), de: !de || /records|sello|productora/.test(de) ? 'sello' : 'artista',
         formato: get('formato'), evento: get('evento'), con: get('con'), lugar: get('lugar'), ciudad: get('ciudad'),
         link: url(get('link')), boton: get('boton'), nota: get('nota'),
+        // pasa a «realizada» a las 6 de la mañana del día siguiente: las fiestas terminan tarde
+        past: new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 6) <= now,
       };
+      e.ltgl = e.de === 'artista' || plays(e.evento) || plays(e.con);
+      return e;
     }).filter(Boolean).sort((a, b) => a.date - b.date || a.hora.localeCompare(b.hora));
   };
   const short = (d) => `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
@@ -476,6 +480,7 @@ if (fxSec && C.fechas && C.fechas.csv) {
     const days = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
     return days <= 0 ? 'Hoy' : days === 1 ? 'Mañana' : '';
   };
+  // ev, de la primera a la última
   const summary = (ev) => {
     if (!ev.length) return '';
     const n = ev.length === 1 ? '1 fecha' : `${ev.length} fechas`;
@@ -502,43 +507,67 @@ if (fxSec && C.fechas && C.fechas.csv) {
   const item = (e) => {
     const a = mk('article', 'fx-item');
     a.dataset.de = e.de;
-    const when = soon(e.date);
+    const when = e.past ? '' : soon(e.date);
     if (when) a.classList.add('is-soon');
+    if (e.past) a.classList.add('is-past');
     const t = mk('time', 'fx-date');
     t.dateTime = ymd(e.date);
     t.append(mk('span', 'fx-dow', DIAS[e.date.getDay()]), mk('span', 'fx-day', String(e.date.getDate())), mk('span', 'fx-mon', MESES[e.date.getMonth()].slice(0, 3)));
     const main = mk('div', 'fx-main');
     const tags = mk('p', 'fx-tags');
+    if (e.past) tags.appendChild(mk('span', 'fx-tag is-done', 'Finalizada'));
     if (when) tags.appendChild(mk('span', 'fx-tag is-soon', when));
     tags.appendChild(mk('span', 'fx-tag is-who', e.de === 'sello' ? 'LTGL Records' : 'LTGL'));
     if (e.formato) tags.appendChild(mk('span', 'fx-tag', e.formato));
-    main.append(tags, mk('h3', 'fx-title', e.evento));
+    main.append(tags, mk('h4', 'fx-title', e.evento));
     if (e.con) main.appendChild(mk('p', 'fx-with', e.con));
     const place = [e.lugar, e.ciudad, e.hora].filter(Boolean).join(' · ');
     if (place) main.appendChild(mk('p', 'fx-place', place));
     if (e.nota) main.appendChild(mk('p', 'fx-note', e.nota));
     const cta = mk('div', 'fx-cta');
     if (e.link) {
-      const label = e.boton || (isStream(e) ? 'Ver en vivo' : 'Más info');
-      const b = mk('a', 'btn btn-acid btn-sm', label + ' ↗');
+      // en una fecha que ya pasó no hay entradas ni lista: queda el link al set o a la info
+      const btn = e.past && /entrada|lista|reserv/i.test(e.boton) ? '' : e.boton;
+      const label = btn || (e.past ? (/youtu/i.test(e.link) ? 'Ver el set' : 'Ver más') : isStream(e) ? 'Ver en vivo' : 'Más info');
+      const b = mk('a', `btn ${e.past ? 'btn-line' : 'btn-acid'} btn-sm`, label + ' ↗');
       b.href = e.link; b.target = '_blank'; b.rel = 'noopener';
       b.setAttribute('aria-label', `${label}: ${e.evento}, ${short(e.date)}`);
       cta.appendChild(b);
     }
-    const cal = mk('a', 'fx-cal', '+ Agendar');
-    cal.href = gcal(e); cal.target = '_blank'; cal.rel = 'noopener';
-    cal.setAttribute('aria-label', `Agendar ${e.evento} en Google Calendar`);
-    cta.appendChild(cal);
+    if (!e.past) {
+      const cal = mk('a', 'fx-cal', '+ Agendar');
+      cal.href = gcal(e); cal.target = '_blank'; cal.rel = 'noopener';
+      cal.setAttribute('aria-label', `Agendar ${e.evento} en Google Calendar`);
+      cta.appendChild(cal);
+    }
     a.append(t, main, cta);
     return a;
   };
-  // datos para Google: cada fecha como evento (MusicEvent de schema.org)
-  const jsonLd = (all) => {
+  // una lista, con el mes como título cuando abarca más de uno
+  const fill = (list, ev, limit) => {
+    const months = new Set(ev.map((e) => e.date.getFullYear() * 12 + e.date.getMonth()));
+    const frag = document.createDocumentFragment();
+    let last = null;
+    ev.slice(0, limit).forEach((e) => {
+      const k = e.date.getFullYear() * 12 + e.date.getMonth();
+      if (months.size > 1 && k !== last) {
+        const h = mk('p', 'fx-month', `${MESES[e.date.getMonth()]} ${e.date.getFullYear()}`);
+        h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '4');
+        frag.appendChild(h);
+        last = k;
+      }
+      frag.appendChild(item(e));
+    });
+    list.replaceChildren(frag);
+    list.classList.toggle('has-months', months.size > 1);
+  };
+  // datos para Google: cada fecha por venir como evento (MusicEvent de schema.org)
+  const jsonLd = (ev) => {
     const home = location.href.split('#')[0];
-    const data = all.map((e) => {
+    const data = ev.map((e) => {
       const t = startTime(e);
       const online = isStream(e);
-      const ev = {
+      const o = {
         '@context': 'https://schema.org', '@type': 'MusicEvent', name: e.evento,
         startDate: t ? `${ymd(e.date)}T${pad(t[0])}:${pad(t[1])}:00-03:00` : ymd(e.date),
         eventStatus: 'https://schema.org/EventScheduled',
@@ -549,9 +578,9 @@ if (fxSec && C.fechas && C.fechas.csv) {
         organizer: { '@type': 'Organization', name: 'LTGL Records', url: home },
         url: e.link || home + '#fechas',
       };
-      if (e.de === 'artista') ev.performer = { '@type': 'Person', name: 'LTGL' };
-      if (e.formato || e.con) ev.description = [e.formato, e.con].filter(Boolean).join(' · ');
-      return ev;
+      if (e.ltgl) o.performer = { '@type': 'Person', name: 'LTGL' };
+      if (e.formato || e.con) o.description = [e.formato, e.con].filter(Boolean).join(' · ');
+      return o;
     });
     const s = document.createElement('script');
     s.type = 'application/ld+json';
@@ -560,62 +589,86 @@ if (fxSec && C.fechas && C.fechas.csv) {
     document.head.appendChild(s);
   };
   const show = (all) => {
-    const list = $('#fx-list');
-    const more = $('#fx-more');
-    const moreB = $('#fx-more-b');
     const cats = $('#fx-cats');
+    const upB = $('#fx-up');
+    const pastB = $('#fx-past');
+    const years = $('#fx-years');
+    const thisYear = new Date().getFullYear();
+    const upcoming = all.filter((e) => !e.past);
+    const done = all.filter((e) => e.past).reverse(); // la más reciente primero
+    const seasons = [...new Set(done.map((e) => e.date.getFullYear()))];
+    // cada año arranca de cero: las temporadas anteriores quedan a un clic, en el historial
+    let year = seasons.includes(thisYear) ? thisYear : null;
     let filter = '';
-    let open = false;
+    const open = { up: false, past: false };
+    const pick = (ev) => ev.filter((e) => !filter || (filter === 'artista' ? e.ltgl : e.de === filter));
+    const block = (b, key, ev, more) => {
+      fill($('.fx-list', b), ev, open[key] ? ev.length : LIMIT);
+      const m = $('.fx-more', b);
+      m.hidden = open[key] || ev.length <= LIMIT;
+      $('button', m).textContent = more(ev.length);
+    };
     const render = () => {
-      const shown = all.filter((e) => !filter || e.de === filter);
-      const visible = open ? shown : shown.slice(0, LIMIT);
-      const months = new Set(shown.map((e) => e.date.getFullYear() * 12 + e.date.getMonth()));
-      const frag = document.createDocumentFragment();
-      let last = null;
-      visible.forEach((e) => {
-        const k = e.date.getFullYear() * 12 + e.date.getMonth();
-        if (months.size > 1 && k !== last) {
-          const h = mk('p', 'fx-month', `${MESES[e.date.getMonth()]} ${e.date.getFullYear()}`);
-          h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '3');
-          frag.appendChild(h);
-          last = k;
-        }
-        frag.appendChild(item(e));
-      });
-      list.replaceChildren(frag);
-      list.classList.toggle('has-months', months.size > 1);
-      more.hidden = open || shown.length <= LIMIT;
-      moreB.textContent = `Ver todas las fechas (${shown.length})`;
-      $('#fx-sum').textContent = summary(shown);
+      const up = pick(upcoming);
+      upB.hidden = !up.length;
+      block(upB, 'up', up, (n) => `Ver las ${n} próximas fechas`);
+      $('#fx-up-sum').textContent = summary(up);
+      const ev = year ? pick(done.filter((e) => e.date.getFullYear() === year)) : [];
+      pastB.hidden = !done.length;
+      $('#fx-past-t').textContent = year ? `Realizadas en ${year}` : `Temporada ${thisYear}`;
+      $('#fx-past-sum').textContent = summary([...ev].reverse());
+      const empty = $('#fx-past-empty');
+      empty.hidden = ev.length > 0;
+      empty.textContent = year
+        ? 'No hay fechas de este tipo en esa temporada.'
+        : `La temporada ${thisYear} recién empieza: las fechas que vayan pasando quedan acá. Las anteriores están en el historial.`;
+      block(pastB, 'past', ev, (n) => `Ver las ${n} fechas de ${year}`);
+      $$('.filter', years).forEach((b) => { const on = +b.dataset.y === year; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     };
     const setFilter = (de) => {
       filter = de;
-      open = false;
+      open.up = open.past = false;
       $$('.filter', cats).forEach((b) => { const on = b.dataset.de === de; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
       render();
     };
-    cats.hidden = !(all.some((e) => e.de === 'sello') && all.some((e) => e.de === 'artista'));
+    cats.hidden = !(all.some((e) => e.de === 'sello') && all.some((e) => e.ltgl));
     cats.addEventListener('click', (ev) => { const b = ev.target.closest('.filter'); if (b) setFilter(b.dataset.de); });
-    moreB.addEventListener('click', () => {
-      open = true;
+    years.replaceChildren(...seasons.map((y) => {
+      const b = mk('button', 'filter', String(y));
+      b.type = 'button';
+      b.dataset.y = String(y);
+      return b;
+    }));
+    years.hidden = seasons.length < 2 && year !== null;
+    years.addEventListener('click', (ev) => {
+      const b = ev.target.closest('.filter');
+      if (!b) return;
+      year = +b.dataset.y;
+      open.past = false;
       render();
-      const first = $$('.fx-item', list)[LIMIT];
-      if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+    });
+    [['up', upB], ['past', pastB]].forEach(([key, b]) => {
+      $('.fx-more button', b).addEventListener('click', () => {
+        open[key] = true;
+        render();
+        const first = $$('.fx-item', b)[LIMIT];
+        if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+      });
     });
     render();
     fxSec.hidden = false;
-    // «Fechas» en el menú, solo mientras haya fechas
+    // «Fechas» en el menú
     $$('[data-fechas]').forEach((li) => { li.hidden = false; });
     document.documentElement.classList.add('has-fechas');
     // la próxima, en el inicio
-    const next = all[0];
+    const next = upcoming[0];
     const hn = $('#hero-next');
     if (hn && next) {
       $('#hero-next-t').textContent = [soon(next.date) || short(next.date), next.evento, next.lugar].filter(Boolean).join(' · ');
       hn.hidden = false;
     }
-    // las de LTGL, en la sección del artista
-    const mine = all.filter((e) => e.de === 'artista');
+    // las próximas con LTGL en cabina, en la sección del artista
+    const mine = upcoming.filter((e) => e.ltgl);
     const ar = $('#ar-next');
     if (ar && mine.length) {
       $('#ar-next-list').replaceChildren(...mine.slice(0, 3).map((e) => {
@@ -626,11 +679,12 @@ if (fxSec && C.fechas && C.fechas.csv) {
       ar.hidden = false;
       $('.ar-next-all', ar).addEventListener('click', () => { if (!cats.hidden) setFilter('artista'); });
     }
-    jsonLd(all);
+    if (upcoming.length) jsonLd(upcoming);
   };
   fetchText(C.fechas.csv, 8000).then((text) => {
     const all = text && /fecha/i.test(text.slice(0, 200)) ? toEvents(parseCSV(text)) : [];
     fxSec.dataset.n = String(all.length);
+    fxSec.dataset.up = String(all.filter((e) => !e.past).length);
     if (all.length) show(all);
   });
 }

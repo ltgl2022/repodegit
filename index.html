@@ -156,9 +156,8 @@
     <div class="sec-head sec-head-row">
       <div>
         <p class="eyebrow">Agenda</p>
-        <h2 class="h2" id="fx-t">Próximas fechas</h2>
-        <p class="lead">Fiestas, sesiones y streams de LTGL Records, propios y en colab, y las fechas de LTGL.</p>
-        <p class="fx-sum" id="fx-sum"></p>
+        <h2 class="h2" id="fx-t">Fechas</h2>
+        <p class="lead">Fiestas, sesiones y streams de LTGL Records, propios y en colab, y las fechas de LTGL. Las que ya pasaron quedan tachadas: son la actividad de la temporada, y las anteriores siguen en el historial.</p>
       </div>
       <div class="filters fx-cats" id="fx-cats" role="group" aria-label="Filtrar fechas" hidden>
         <button class="filter is-on" type="button" data-de="" aria-pressed="true">Todas</button>
@@ -166,8 +165,18 @@
         <button class="filter" type="button" data-de="artista" aria-pressed="false">LTGL</button>
       </div>
     </div>
-    <div class="fx-list" id="fx-list"></div>
-    <div class="fx-more" id="fx-more" hidden><button class="btn btn-line" type="button" id="fx-more-b">Ver todas las fechas</button></div>
+    <div class="fx-block" id="fx-up" hidden>
+      <div class="fx-block-h"><h3 class="fx-block-t">Próximas</h3><p class="fx-sum" id="fx-up-sum"></p></div>
+      <div class="fx-list" id="fx-up-list"></div>
+      <div class="fx-more" hidden><button class="btn btn-line" type="button"></button></div>
+    </div>
+    <div class="fx-block fx-done" id="fx-past" hidden>
+      <div class="fx-block-h"><h3 class="fx-block-t" id="fx-past-t">Realizadas</h3><p class="fx-sum" id="fx-past-sum"></p></div>
+      <div class="filters fx-years" id="fx-years" role="group" aria-label="Temporadas" hidden></div>
+      <p class="fx-empty" id="fx-past-empty" hidden></p>
+      <div class="fx-list" id="fx-past-list"></div>
+      <div class="fx-more" hidden><button class="btn btn-line" type="button"></button></div>
+    </div>
   </div>
 </section>
 
