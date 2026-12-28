@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LTGL Records · Estudio, sello y productora audiovisual · Buenos Aires</title>
-<meta name="description" content="Estudio de grabación, sello discográfico y productora audiovisual sin etiqueta musical en Parque Chacabuco, Buenos Aires. Sesiones, streaming, eventos, rental y booking de LTGL.">
+<title>LTGL Records · Estudio de grabación y cabina DJ en Buenos Aires</title>
+<meta name="description" content="Estudio de grabación, cabina DJ por hora, clases, alquiler de equipos y streaming en Parque Chacabuco, Buenos Aires. Sello discográfico y sets de LTGL.">
 <meta name="theme-color" content="#0E0E10">
 <link rel="canonical" href="https://ltglrecords.com/">
 <meta property="og:type" content="website">
@@ -30,18 +30,29 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "LTGL Records",
-  "description": "Estudio de grabación, sello discográfico y productora audiovisual sin etiqueta musical.",
-  "url": "https://ltglrecords.com/",
-  "image": "https://ltglrecords.com/assets/brand/og-image.jpg",
-  "logo": "https://ltglrecords.com/assets/brand/icon-512.png",
-  "telephone": "+54 11 7363-2176",
-  "email": "contactol.t.g.l@gmail.com",
-  "address": {"@type": "PostalAddress", "streetAddress": "Francisco Bilbao 1397", "addressLocality": "Parque Chacabuco, Ciudad Autónoma de Buenos Aires", "addressCountry": "AR"},
-  "openingHours": ["Mo-Fr 09:30-20:00", "Sa 10:00-14:00"],
-  "aggregateRating": {"@type": "AggregateRating", "ratingValue": "5.0", "reviewCount": "85"},
-  "sameAs": ["https://www.instagram.com/ltgl.records/", "https://www.instagram.com/ltgl___/", "https://www.youtube.com/@LTGLrecords", "https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T", "https://soundcloud.com/laureano-gonzalez-lohmann", "https://www.facebook.com/LTGLrecords/"]
+  "@graph": [
+    {"@type": "WebSite", "@id": "https://ltglrecords.com/#web", "url": "https://ltglrecords.com/", "name": "LTGL Records", "alternateName": ["LTGL", "ltglrecords.com"], "inLanguage": "es-AR", "publisher": {"@id": "https://ltglrecords.com/#negocio"}},
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://ltglrecords.com/#negocio",
+      "name": "LTGL Records",
+      "description": "Estudio de grabación, cabina DJ por hora, sello discográfico y productora audiovisual en Parque Chacabuco, Buenos Aires.",
+      "url": "https://ltglrecords.com/",
+      "image": "https://ltglrecords.com/assets/brand/og-image.jpg",
+      "logo": "https://ltglrecords.com/assets/brand/icon-512.png",
+      "telephone": "+54 11 7363-2176",
+      "email": "contactol.t.g.l@gmail.com",
+      "currenciesAccepted": "ARS",
+      "address": {"@type": "PostalAddress", "streetAddress": "Francisco Bilbao 1397", "addressLocality": "Ciudad Autónoma de Buenos Aires", "addressRegion": "CABA", "addressCountry": "AR"},
+      "areaServed": {"@type": "City", "name": "Buenos Aires"},
+      "openingHoursSpecification": [
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:30", "closes": "20:00"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}
+      ],
+      "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Alquiler de cabina DJ", "url": "https://ltglrecords.com/alquiler-cabina-dj/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Estudio de grabación", "url": "https://ltglrecords.com/estudio-de-grabacion/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Clases de DJ y producción", "url": "https://ltglrecords.com/clases-de-dj-y-produccion/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Alquiler de equipos DJ", "url": "https://ltglrecords.com/alquiler-equipos-dj/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Streaming y video para eventos", "url": "https://ltglrecords.com/streaming-y-video-para-eventos/"}}],
+      "sameAs": ["https://www.instagram.com/ltgl.records/", "https://www.instagram.com/ltgl___/", "https://www.youtube.com/@LTGLrecords", "https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T", "https://soundcloud.com/laureano-gonzalez-lohmann", "https://www.facebook.com/LTGLrecords/"]
+    }
+  ]
 }
 </script>
 </head>
@@ -110,8 +121,7 @@
     <div class="hero-copy">
       <a class="hero-next" id="hero-next" href="#fechas" hidden><span class="hero-next-k">Próxima fecha</span><span class="hero-next-who" id="hero-next-who"></span><span class="hero-next-t" id="hero-next-t"></span><span class="hero-next-go" aria-hidden="true">→</span></a>
       <p class="eyebrow">Estudio · Sello · Productora audiovisual</p>
-      <h1 class="hero-title"><img src="assets/brand/wordmark.png" alt="LTGL Records" width="591" height="161"></h1>
-      <p class="lede">Estudio de grabación, sello discográfico y productora audiovisual en Parque Chacabuco, Buenos Aires.</p>
+      <h1 class="hero-title"><img src="assets/brand/wordmark.png" alt="LTGL Records" width="591" height="161"><span class="lede">Estudio de grabación, sello discográfico y productora audiovisual en Parque Chacabuco, Buenos Aires.</span></h1>
       <ul class="chips" aria-label="Comunidad">
         <li class="on">YouTube · 3,88 K suscriptores</li>
         <li>Instagram · 924 seguidores</li>
@@ -245,6 +255,8 @@
       </article>
     </div>
     <p class="foot-note">Sin etiquetas: House, Breaks, Techno, Bass Music, Drum &amp; Bass, Hip Hop y World Music conviven en el mismo espacio.</p>
+    <p class="label">Servicio por servicio</p>
+    <ul class="sp-mas is-light"><li><a href="/alquiler-cabina-dj/">Alquiler de cabina DJ <span aria-hidden="true">→</span></a></li><li><a href="/estudio-de-grabacion/">Estudio de grabación <span aria-hidden="true">→</span></a></li><li><a href="/clases-de-dj-y-produccion/">Clases de DJ y producción <span aria-hidden="true">→</span></a></li><li><a href="/alquiler-equipos-dj/">Alquiler de equipos DJ <span aria-hidden="true">→</span></a></li><li><a href="/streaming-y-video-para-eventos/">Streaming y video para eventos <span aria-hidden="true">→</span></a></li><li><a href="/sello-discografico/">Sello discográfico: mandá tu demo <span aria-hidden="true">→</span></a></li></ul>
     <div class="actions"><a class="btn btn-line" href="#tarifas">Ver tarifas ↓</a></div>
     <div class="rv" aria-labelledby="rv-t">
       <div class="rv-head">

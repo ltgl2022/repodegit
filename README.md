@@ -107,3 +107,9 @@ npm run build
 ```
 
 Solo hace falta si se modifica algo en `src/`. Para ver el recorrido con herramientas de prueba, abrir `index.html?debug#universo` (queda `window.__studio` en la consola). La imagen de la sección (`assets/img/universo-estudio.webp` y `-sm.webp`) es un render del mismo modelo 3D.
+
+## Páginas de servicios y SEO
+
+Las páginas `/alquiler-cabina-dj/`, `/estudio-de-grabacion/`, `/clases-de-dj-y-produccion/`, `/alquiler-equipos-dj/`, `/streaming-y-video-para-eventos/` y `/sello-discografico/`, junto con `sitemap.xml`, se generan con `npm run paginas`. Los textos están en `tools/paginas.mjs`. Los precios salen de `assets/data/tarifas.csv` y se actualizan con la planilla al abrir la página.
+
+El contador de visitas está en `js/contador.js` (GoatCounter).
