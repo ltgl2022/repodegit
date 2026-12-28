@@ -110,6 +110,6 @@ Solo hace falta si se modifica algo en `src/`. Para ver el recorrido con herrami
 
 ## Páginas de servicios y SEO
 
-Las páginas `/alquiler-cabina-dj/`, `/estudio-de-grabacion/`, `/clases-de-dj-y-produccion/`, `/alquiler-equipos-dj/` y `/streaming-y-video-para-eventos/`, junto con `sitemap.xml`, se generan con `npm run paginas`. Los textos están en `tools/paginas.mjs`. Los precios salen de `assets/data/tarifas.csv` y se actualizan con la planilla al abrir la página.
+Las páginas `/alquiler-cabina-dj/`, `/estudio-de-grabacion/`, `/clases-de-dj-y-produccion/`, `/alquiler-equipos-dj/`, `/streaming-y-video-para-eventos/` y `/sello-discografico/`, junto con `sitemap.xml`, se generan con `npm run paginas`. Los textos están en `tools/paginas.mjs`. Los precios salen de `assets/data/tarifas.csv` y se actualizan con la planilla al abrir la página.
 
 El contador de visitas está en `js/contador.js` (GoatCounter).

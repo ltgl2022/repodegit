@@ -107,13 +107,46 @@ const PAGINAS = [
     ],
     faq: [['¿Qué incluye el streaming básico?', 'La transmisión a una plataforma con 2 cámaras, hasta 3 horas.'], ['¿Pueden usar el material para difusión?', 'Sí. El material lleva el crédito «Producido en LTGL Records» y las dos partes pueden usarlo para promocionar su trabajo, citando a la otra.'], SENA, REPRO, PAGO],
   },
+  {
+    url: 'sello-discografico', corto: 'Sello discográfico: mandá tu demo',
+    title: 'Sello discográfico en Buenos Aires: mandá tu demo · LTGL Records',
+    desc: 'LTGL Records es un sello independiente de Buenos Aires, sin límites de género. Mandá gratis tu demo, hasta 3 temas inéditos: te respondemos por mail.',
+    h1: 'Sello discográfico independiente en Buenos Aires', tipo: 'Sello discográfico y recepción de demos',
+    lede: 'Firmamos ideas, no géneros. Si producís y tu música tiene identidad, queremos escucharla.',
+    img: ['servicio-sello', 772, 480, 'Guitarras y bajo colgados en la pared del estudio de LTGL Records'],
+    cta: ['Mandá tu demo', '/#demos', 'Mandar demo'], cta2: ['Cómo funciona', '#pasos'],
+    pasos: ['Cómo mandar tu demo', 'Es gratis y llega directo al equipo del sello.', [
+      ['Prepará tu demo', 'Hasta 3 temas propios e inéditos, terminados. Si todavía no están masterizados, avisanos.'],
+      ['Mandá un link privado', 'SoundCloud privado, Google Drive, Dropbox o WeTransfer, con la descarga habilitada. No adjuntes archivos.'],
+      ['Te escuchamos', 'Escuchamos todas las demos y te respondemos por mail en hasta 4 semanas.'],
+      ['Lanzamos juntos', 'Si tu música va con el sello, armamos el lanzamiento con vos.'],
+    ]],
+    bloques: [
+      ['Qué hacemos por tu música', ['Contrato claro y planificación del lanzamiento.', 'Master, arte de tapa y diseño gráfico.', 'Distribución digital en las plataformas.', 'Promoción, marketing y pauta en redes.', 'Con <a href="/estudio-de-grabacion/">estudio</a> y productora propios, tu tema también puede tener su sesión filmada y sonar en nuestras fiestas.']],
+      ['Qué música buscamos', ['Todos los géneros: house, breaks, drum &amp; bass, techno, hip hop, ambient o eso que todavía no tiene nombre.', 'Música original e inédita, que no esté firmada con otro sello.', 'Escuchá <a href="https://open.spotify.com/artist/4pgM0EbrnHsp8hSyHTbA1T" target="_blank" rel="noopener">a LTGL en Spotify</a> y <a href="/#sesiones">las sesiones del estudio</a> para conocernos.']],
+    ],
+    faq: [['¿Enviar una demo tiene costo?', 'No. Mandar tu demo es gratis.'], ['¿Puedo mandar temas ya publicados?', 'Para firmar buscamos música inédita, que no esté publicada ni firmada con otro sello. Lo que ya publicaste podés sumarlo en tus redes, como referencia.'], ['¿Y si uso samples o IA?', 'Los samples tienen que ser libres o estar licenciados. Si usaste IA generativa, marcalo en el formulario y contanos en qué parte del tema.'], ['¿Cuánto tardan en responder?', 'Hasta 4 semanas, por mail. Mientras esperás, no hace falta mandar el mismo tema otra vez.'], ['¿Puedo mandar más de una demo?', 'Sí, siempre con temas nuevos.']],
+  },
 ];
 
+const boton = (cls, [t, u], ext) => `<a class="btn ${cls}" href="${u}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
 const precio = (n) => {
   const t = TARIFA.get(n);
   if (!t) throw new Error(`Falta en tarifas.csv: ${n}`);
   return `<a class="tf-row" data-n="${esc(n)}" href="${wa(`Hola LTGL Records! Quiero consultar por «${n}».`)}" target="_blank" rel="noopener"><span class="tf-main"><span class="tf-name">${esc(n)}</span><span class="tf-desc">${esc(t.d)}</span></span><span class="tf-unit">${esc(t.u)}</span><span class="tf-price">${esc(t.p)}</span><span class="tf-go" aria-hidden="true">↗</span><span class="sr-only">. Consultar por WhatsApp</span></a>`;
 };
+
+const precios = (xs) => `<section class="sec line-top" id="precios"><div class="wrap">
+  <h2 class="h2">Precios</h2>
+  <p class="lead">En pesos argentinos. Tocá un servicio para consultarlo por WhatsApp.</p>
+${xs.map(([t, ns]) => `  <h3 class="tf-sub">${esc(t)}</h3>\n  ${ns.map(precio).join('\n  ')}`).join('\n')}
+</div></section>`;
+const pasos = ([t, l, xs]) => `<section class="sec line-top" id="pasos"><div class="wrap">
+  <h2 class="h2">${esc(t)}</h2>
+  <p class="lead">${esc(l)}</p>
+  <ol class="sp-pasos">${xs.map(([h, d]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>
+  <div class="actions">${boton('btn-acid', ['Mandá tu demo', '/#demos'])}</div>
+</div></section>`;
 
 const pagina = (p) => {
   const u = `${SITE}/${p.url}/`;
@@ -150,7 +183,7 @@ const pagina = (p) => {
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="sp-nav"><div class="wrap">
   <a class="brand" href="/" aria-label="LTGL Records, ir al inicio"><img src="/assets/brand/isotipo-128.webp" alt="" width="30" height="31"><img src="/assets/brand/wordmark.png" alt="" width="88" height="24"></a>
-  <a class="btn btn-acid btn-sm" href="${wa(p.msg)}" target="_blank" rel="noopener">Reservar</a>
+  ${p.cta ? boton('btn-acid btn-sm', [p.cta[2], p.cta[1]]) : boton('btn-acid btn-sm', ['Reservar', wa(p.msg)], true)}
 </div></header>
 <main id="contenido">
 <section class="sp-hero" id="portada"><div class="wrap sp-hero-in">
@@ -158,16 +191,12 @@ const pagina = (p) => {
     <nav class="sp-migas" aria-label="Ruta"><a href="/">LTGL Records</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(p.corto)}</span></nav>
     <h1 class="h2-xl">${esc(p.h1)}</h1>
     <p class="lede">${esc(p.lede)}</p>
-    <div class="actions"><a class="btn btn-acid" href="${wa(p.msg)}" target="_blank" rel="noopener">Reservá por WhatsApp</a><a class="btn btn-line" href="#precios">Ver precios</a></div>
+    <div class="actions">${p.cta ? boton('btn-acid', p.cta) : boton('btn-acid', ['Reservá por WhatsApp', wa(p.msg)], true)}${boton('btn-line', p.cta2 || ['Ver precios', '#precios'])}</div>
     <p class="sp-g"><a href="/#servicios">Google · 5,0 ★ · 85 reseñas</a></p>
   </div>
   <img class="sp-foto" src="/assets/img/${p.img[0]}.webp" alt="${esc(p.img[3])}" width="${p.img[1]}" height="${p.img[2]}"${p.pos ? ` style="object-position:${p.pos}"` : ''} fetchpriority="high">
 </div></section>
-<section class="sec line-top" id="precios"><div class="wrap">
-  <h2 class="h2">Precios</h2>
-  <p class="lead">En pesos argentinos. Tocá un servicio para consultarlo por WhatsApp.</p>
-${p.precios.map(([t, ns]) => `  <h3 class="tf-sub">${esc(t)}</h3>\n  ${ns.map(precio).join('\n  ')}`).join('\n')}
-</div></section>
+${p.pasos ? pasos(p.pasos) : precios(p.precios)}
 <section class="sec light" id="detalle"><div class="wrap sp-cols">
 ${p.bloques.map(([t, xs]) => `  <div><h2 class="h2-sm">${esc(t)}</h2><ul class="sp-list">${xs.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('\n')}
 </div></section>
