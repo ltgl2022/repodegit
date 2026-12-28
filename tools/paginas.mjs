@@ -38,7 +38,7 @@ const PAGINAS = [
     desc: 'Cabina DJ por hora en Parque Chacabuco, CABA: XDJ-1000 MK2, vinilos o set híbrido con Xone:43. Practicá o grabá tu set en audio y video 360°.',
     h1: 'Alquiler de cabina DJ por hora en Buenos Aires', tipo: 'Alquiler de cabina DJ por hora',
     lede: 'Practicá o grabá tu set en nuestro estudio de Parque Chacabuco, con reproductores Pioneer, bandejas o equipos en vivo.',
-    img: ['vision-dj-azul', 1040, 2160, 'DJ con gorra de LTGL mezclando en la cabina'], pos: '50% 62%',
+    img: ['vision-dj-azul', 1040, 2160, 'DJ con gorra de LTGL mezclando en la cabina'], pos: '50% 22%;aspect-ratio:4/5',
     msg: 'Hola LTGL Records! Quiero reservar la cabina DJ.',
     precios: [['Practicar', ['Cabina DJ (práctica)', 'Cabina para set híbrido (práctica)', 'Abono práctica DJ']], ['Grabar tu set', ['Grabación de set', 'Grabación de set con video 360°', 'Podcast / Live Set', 'Special Showcase', 'Collective Concept']]],
     bloques: [
