@@ -10,6 +10,13 @@
   const CUENTA = 'ltglrecords';
   if (!CUENTA || !/(^|\.)ltglrecords\.com$/.test(location.hostname)) return; // en las pruebas no cuenta
 
+  // Metricool: mide las visitas de la web en el mismo panel que las redes
+  const m = document.createElement('script');
+  m.async = true;
+  m.src = 'https://tracker.metricool.com/resources/be.js';
+  m.onload = () => window.beTracker && window.beTracker.t({ hash: 'a58804cd54a3a15a20dc5b4391a773e0' });
+  document.head.appendChild(m);
+
   const cola = [];
   const enviar = (path, title) => {
     const g = window.goatcounter;
